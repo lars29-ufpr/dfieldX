@@ -62,7 +62,9 @@ GitHub から最新リリースをダウンロードします：
 3. インストーラーを実行し、画面の指示に従います。
 
 ## アプリケーションの整理
-整理しやすくするため、ダウンロードした `dfieldX.jar` および `pplaneX.jar` ファイルを **アプリケーション（Applications）** フォルダに移動することをお勧めします。
+整理しやすくするため、お使いの Mac のアーキテクチャに合わせた JAR ファイルを **アプリケーション（Applications）** フォルダに移動することをお勧めします：
+- Intel Mac (`x86_64`): `dfieldX-mac-intel.jar` / `pplaneX-mac-intel.jar`
+- Apple Silicon (`arm64` / M1–M4): `dfieldX-mac-arm64.jar` / `pplaneX-mac-arm64.jar
 
 ## 初回起動（Gatekeeper の許可）
 macOS には、未確認の開発元からのアプリケーションをブロックするセキュリティ機能があります。初めて `.jar` ファイルをダブルクリックすると、警告が表示されて開けないことがあります。
@@ -73,13 +75,10 @@ macOS には、未確認の開発元からのアプリケーションをブロ�
 4. **通常の使用：** この操作が必要なのは初回のみです。2回目以降は、`.jar` ファイルをダブルクリックするだけで通常通り起動できます。
 
 ## ターミナルからの実行（代替方法）
-コマンドラインを使用する場合は、ターミナルを開いて次を実行します：
-
-    java -jar dfieldX.jar
-
-または
-
-    java -jar pplaneX.jar
+コマンドラインを使用する場合は、ターミナルを開いてお使いの Mac のアーキテクチャに対応する JAR を実行します：
+- Apple Silicon: `java -jar dfieldX-mac-arm64.jar` または `java -jar pplaneX-mac-arm64.jar`
+- Intel: `java -jar dfieldX-mac-intel.jar` または `java -jar pplaneX-mac-intel.jar
+- または汎用名にリネームしている場合: `java -jar dfieldX.jar` または `java -jar pplaneX.jar`
 
 ---
 

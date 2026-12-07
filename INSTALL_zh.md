@@ -62,7 +62,9 @@
 3. 运行安装程序并按照屏幕提示完成安装。
 
 ## 整理应用程序
-为了便于管理，建议将下载的 `dfieldX.jar` 和 `pplaneX.jar` 文件移动到 **应用程序（Applications）** 文件夹中。
+为了便于管理，建议将对应您 Mac 架构的 JAR 文件移动到 **应用程序（Applications）** 文件夹中：
+- Intel Mac (`x86_64`): `dfieldX-mac-intel.jar` / `pplaneX-mac-intel.jar`
+- Apple Silicon (`arm64` / M1–M4): `dfieldX-mac-arm64.jar` / `pplaneX-mac-arm64.jar
 
 ## 首次运行（绕过 Gatekeeper 安全限制）
 macOS 包含一项安全功能，会阻止来自未识别开发者的应用程序运行。如果您首次直接双击 `.jar` 文件，macOS 将显示警告并阻止其打开。
@@ -73,13 +75,10 @@ macOS 包含一项安全功能，会阻止来自未识别开发者的应用程�
 4. **日常使用：** 此操作仅需执行一次。之后只需直接双击 `.jar` 文件即可正常启动应用程序。
 
 ## 通过终端运行（替代方式）
-如果您习惯使用命令行，请打开终端（Terminal）并运行：
-
-    java -jar dfieldX.jar
-
-或
-
-    java -jar pplaneX.jar
+如果您习惯使用命令行，请打开终端（Terminal）并运行对应架构的 JAR：
+- Apple Silicon: `java -jar dfieldX-mac-arm64.jar` 或 `java -jar pplaneX-mac-arm64.jar`
+- Intel: `java -jar dfieldX-mac-intel.jar` 或 `java -jar pplaneX-mac-intel.jar
+- 或在重命名为通用名称时: `java -jar dfieldX.jar` 或 `java -jar pplaneX.jar`
 
 ---
 

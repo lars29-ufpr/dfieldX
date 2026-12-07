@@ -79,6 +79,8 @@ Se preferisci la riga di comando, apri il Terminale ed esegui:
 oppure
     java -jar pplaneX.jar
 
+> macOS builds are split by architecture: `dfieldX-mac-intel.jar` / `pplaneX-mac-intel.jar` (`x86_64`) and `dfieldX-mac-arm64.jar` / `pplaneX-mac-arm64.jar` (`arm64` / Apple Silicon M1–M4). Launch via Terminal with `java -jar dfieldX-mac-arm64.jar` or `java -jar dfieldX-mac-intel.jar` (or `java -jar dfieldX.jar` / `java -jar pplaneX.jar` if renamed).
+
 ---
 
 # 4. Linux (Ubuntu, Debian, Linux Mint)
