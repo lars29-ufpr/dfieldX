@@ -16,7 +16,7 @@ import java.net.URL;
 import java.util.*;
 
 /**
- * Diálogo modal para navegação, inspeção didática e seleção de modelos de EDOs.
+ * Diálogo modal para navegação, inspeção didática, criação e seleção de modelos de EDOs.
  */
 public class GalleryDialog extends Dialog<EquationExample> {
 
@@ -185,10 +185,9 @@ public class GalleryDialog extends Dialog<EquationExample> {
 
     private void initStyles() {
         lblDetailName.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #f5f6fa;");
-        // Permite que títulos muito grandes (como em ucraniano ou alemão) quebrem para a linha de baixo
         lblDetailName.setWrapText(true);
-        lblDetailName.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        
+        lblDetailName.setMinHeight(Region.USE_PREF_SIZE);
+
         lblDetailCategory.setStyle("-fx-font-size: 12px; -fx-text-fill: #718093;");
     }
 
@@ -202,7 +201,7 @@ public class GalleryDialog extends Dialog<EquationExample> {
                 txtDetailDescription.setText(ex.description());
                 lblDetailEquation.setText(String.format("d%s/d%s = %s", ex.dependentVar(), ex.independentVar(), ex.expression()));
                 lblDetailVariables.setText(String.format("%s %s | %s %s", I18n.get("gallery.var.indep"), ex.independentVar(), I18n.get("gallery.var.dep"), ex.dependentVar()));
-                
+
                 if (ex.defaultParameters() == null || ex.defaultParameters().isBlank()) {
                     lblDetailParameters.setText(I18n.get("gallery.none_params"));
                 } else {
@@ -244,35 +243,141 @@ public class GalleryDialog extends Dialog<EquationExample> {
     }
 
     private void handleSaveCurrent() {
-        TextInputDialog saveDialog = new TextInputDialog("Modelo " + (ExampleLibrary.getCustomExamples().size() + 1));
-        saveDialog.setTitle(I18n.get("gallery.save.title"));
-        saveDialog.setHeaderText(I18n.get("gallery.save.header"));
-        saveDialog.setContentText(I18n.get("gallery.save.content"));
+        String customCategory = I18n.get("gallery.cat.custom");
+        int nextIndex = ExampleLibrary.getCustomExamples().size() + 1;
 
-        Optional<String> result = saveDialog.showAndWait();
-        result.ifPresent(name -> {
-            if (name.isBlank()) return;
-            EquationExample customExample = new EquationExample(
-                    name.trim(),
-                    "Personalizados",
-                    I18n.get("gallery.save.default_desc"),
-                    currentEquationState.expression(),
-                    currentEquationState.independentVar(),
-                    currentEquationState.dependentVar(),
-                    currentEquationState.defaultParameters(),
-                    currentEquationState.tMin(),
-                    currentEquationState.tMax(),
-                    currentEquationState.xMin(),
-                    currentEquationState.xMax(),
-                    currentEquationState.defaultT0(),
-                    currentEquationState.defaultX0()
+        Dialog<EquationExample> dialog = new Dialog<>();
+        dialog.setTitle(I18n.get("gallery.save.title"));
+        dialog.setHeaderText(I18n.get("gallery.save.header"));
+        dialog.initOwner(getDialogPane().getScene().getWindow());
+        dialog.initModality(Modality.WINDOW_MODAL);
+        dialog.setResizable(true);
+
+        DialogPane pane = dialog.getDialogPane();
+        UiScale.applyTo(pane);
+        pane.setPrefSize(560, 440);
+
+        URL cssUrl = getClass().getResource("/styles/dark-theme.css");
+        if (cssUrl != null) {
+            pane.getStylesheets().add(cssUrl.toExternalForm());
+        }
+        pane.getStyleClass().add("root-dialog");
+
+        ButtonType btnSaveType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        pane.getButtonTypes().addAll(btnSaveType, ButtonType.CANCEL);
+
+        EquationExample base = currentEquationState;
+        TextField txtName = new TextField("Model " + nextIndex);
+        TextArea txtDesc = new TextArea(base != null && base.description() != null
+                ? base.description()
+                : I18n.get("gallery.save.default_desc"));
+        txtDesc.setPrefRowCount(3);
+        txtDesc.setWrapText(true);
+
+        TextField txtExpr = new TextField(base != null ? base.expression() : "x * (1 - x)");
+        TextField txtIndep = new TextField(base != null ? base.independentVar() : "t");
+        txtIndep.setPrefWidth(75);
+        TextField txtDep = new TextField(base != null ? base.dependentVar() : "x");
+        txtDep.setPrefWidth(75);
+        TextField txtParams = new TextField(base != null && base.defaultParameters() != null
+                ? base.defaultParameters() : "");
+
+        TextField txtTMin = new TextField(base != null ? String.valueOf(base.tMin()) : "-5.0");
+        TextField txtTMax = new TextField(base != null ? String.valueOf(base.tMax()) : "5.0");
+        TextField txtXMin = new TextField(base != null ? String.valueOf(base.xMin()) : "-5.0");
+        TextField txtXMax = new TextField(base != null ? String.valueOf(base.xMax()) : "5.0");
+        TextField txtT0 = new TextField(base != null ? String.valueOf(base.defaultT0()) : "0.0");
+        TextField txtX0 = new TextField(base != null ? String.valueOf(base.defaultX0()) : "1.0");
+
+        for (TextField tf : List.of(txtTMin, txtTMax, txtXMin, txtXMax, txtT0, txtX0)) {
+            tf.setPrefWidth(80);
+        }
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(8);
+        grid.setPadding(new Insets(10));
+
+        grid.add(new Label("Name:"), 0, 0);
+        grid.add(txtName, 1, 0, 3, 1);
+
+        grid.add(new Label("Description:"), 0, 1);
+        grid.add(txtDesc, 1, 1, 3, 1);
+
+        grid.add(new Label("f(t, x):"), 0, 2);
+        grid.add(txtExpr, 1, 2, 3, 1);
+
+        grid.add(new Label("Indep. var:"), 0, 3);
+        grid.add(txtIndep, 1, 3);
+        grid.add(new Label("Dep. var:"), 2, 3);
+        grid.add(txtDep, 3, 3);
+
+        grid.add(new Label("Parameters:"), 0, 4);
+        grid.add(txtParams, 1, 4, 3, 1);
+
+        grid.add(new Label("t min / t max:"), 0, 5);
+        grid.add(new HBox(6, txtTMin, txtTMax), 1, 5);
+        grid.add(new Label("x min / x max:"), 2, 5);
+        grid.add(new HBox(6, txtXMin, txtXMax), 3, 5);
+
+        grid.add(new Label("t0 / x0:"), 0, 6);
+        grid.add(new HBox(6, txtT0, txtX0), 1, 6);
+
+        pane.setContent(grid);
+
+        dialog.setResultConverter(button -> {
+            if (button != btnSaveType) return null;
+            String name = txtName.getText() == null ? "" : txtName.getText().trim();
+            String expr = txtExpr.getText() == null ? "" : txtExpr.getText().trim();
+            if (name.isEmpty() || expr.isEmpty()) return null;
+
+            String indep = txtIndep.getText() == null || txtIndep.getText().isBlank()
+                    ? "t" : txtIndep.getText().trim();
+            String dep = txtDep.getText() == null || txtDep.getText().isBlank()
+                    ? "x" : txtDep.getText().trim();
+            String desc = txtDesc.getText() == null ? "" : txtDesc.getText().trim();
+            String params = txtParams.getText() == null ? "" : txtParams.getText().trim();
+
+            double tMin = parseDoubleOrDefault(txtTMin.getText(), -5.0);
+            double tMax = parseDoubleOrDefault(txtTMax.getText(), 5.0);
+            double xMin = parseDoubleOrDefault(txtXMin.getText(), -5.0);
+            double xMax = parseDoubleOrDefault(txtXMax.getText(), 5.0);
+            double t0 = parseDoubleOrDefault(txtT0.getText(), tMin);
+            double x0 = parseDoubleOrDefault(txtX0.getText(), (xMin + xMax) / 2.0);
+
+            return new EquationExample(
+                    name,
+                    customCategory,
+                    desc,
+                    indep,
+                    dep,
+                    expr,
+                    params,
+                    tMin,
+                    tMax,
+                    xMin,
+                    xMax,
+                    t0,
+                    x0
             );
+        });
 
+        Optional<EquationExample> result = dialog.showAndWait();
+        result.ifPresent(customExample -> {
             ExampleLibrary.addCustomExample(customExample);
-            cmbCategories.setValue("Personalizados");
-            refreshList("Personalizados");
+            cmbCategories.setValue(customCategory);
+            refreshList(customCategory);
             listView.getSelectionModel().select(customExample);
         });
+    }
+
+    private static double parseDoubleOrDefault(String raw, double fallback) {
+        if (raw == null || raw.isBlank()) return fallback;
+        try {
+            return Double.parseDouble(raw.trim().replace(',', '.'));
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
     }
 
     public static Optional<EquationExample> showGallery(Stage owner, EquationExample currentEquationState) {
