@@ -1,4 +1,4 @@
-> **Language / Idioma:** **English** | [Português](INSTALL_pt_BR.md) | [Español](INSTALL_es.md) | [Français](INSTALL_fr.md) | [Русский](INSTALL_ru.md) | [Български](INSTALL_bg.md) | [Українська](INSTALL_uk.md) | [Deutsch](INSTALL_de.md) | [Italiano](INSTALL_it.md)
+> **Language / Idioma:** **English** | [Português](INSTALL_pt_BR.md) | [Español](INSTALL_es.md) | [Français](INSTALL_fr.md) | [Русский](INSTALL_ru.md) | [Български](INSTALL_bg.md) | [Українська](INSTALL_uk.md) | [Deutsch](INSTALL_de.md) | [Italiano](INSTALL_it.md) | [日本語](INSTALL_ja.md) | [简体中文](INSTALL_zh.md)
 
 # Installation Guide
 
@@ -157,6 +157,10 @@ or
 ## Unsupported Class Version Error
 
 Install Java 21 or newer.
+
+## Wayland / KWin Behavior on Linux
+
+On Linux desktops using **Wayland** (such as KDE Plasma with **KWin**), modal dialogs and child windows may behave slightly differently than on X11 due to Wayland compositor restrictions. If a dialog or window does not center or focus as expected under Wayland/KWin, you can try running with `GDK_BACKEND=x11` or testing under an X11 session.
 
 ## Application Does Not Start
 

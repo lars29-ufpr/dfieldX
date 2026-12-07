@@ -28,8 +28,9 @@ public class ParameterSlidersWindow {
 
         Stage stage = new Stage();
         openStage = stage;
-        stage.initOwner(ownerStage);
+        stage.initOwner(null);
         stage.initModality(Modality.NONE);
+        stage.setOnShown(ev -> { stage.toFront(); stage.requestFocus(); });
         stage.setTitle(I18n.get("sliders.title"));
         stage.setMinWidth(580);
         stage.setWidth(580);

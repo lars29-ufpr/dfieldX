@@ -1,6 +1,7 @@
 package com.dfield.ui;
 
 import com.dfield.util.I18n;
+import com.dfield.util.UiScale;
 
 import com.dfield.core.DirectionFieldCalculator;
 import com.dfield.core.DormandPrince45Solver;
@@ -138,8 +139,13 @@ private final Button btnExport = new Button(I18n.get("btn.export_png"));
     private VBox buildSidebar() {
         VBox sidebar = new VBox(14);
         sidebar.setPadding(new Insets(16));
-        sidebar.setMinWidth(330);
-        sidebar.setPrefWidth(370.0);
+        Runnable syncSidebarWidth = () -> {
+            double w = 395.0 * UiScale.getScale();
+            sidebar.setMinWidth(w);
+            sidebar.setPrefWidth(w);
+        };
+        syncSidebarWidth.run();
+        UiScale.addListener(syncSidebarWidth);
         sidebar.getStyleClass().add("sidebar-pane");
 
         // 1. Cabeçalho de Seção
@@ -235,17 +241,22 @@ private final Button btnExport = new Button(I18n.get("btn.export_png"));
 
         Label lblT0 = new Label("t₀:");
         Label lblX0 = new Label("x₀:");
-        lblT0.setMinWidth(20);
-        lblX0.setMinWidth(20);
+        lblT0.setMinWidth(28);
+        lblX0.setMinWidth(28);
+        txtT0.setMaxWidth(Double.MAX_VALUE);
+        txtX0.setMaxWidth(Double.MAX_VALUE);
 
-        icGrid.addRow(0, lblT0, txtT0, lblX0, txtX0);
-        
-        // Ajusta as larguras para o GridPane
-        ColumnConstraints ccLabel = new ColumnConstraints();
-        ColumnConstraints ccField = new ColumnConstraints();
-        ccField.setHgrow(Priority.ALWAYS);
-        ccField.setFillWidth(true);
-        icGrid.getColumnConstraints().addAll(ccLabel, ccField, ccLabel, ccField);
+        icGrid.add(lblT0, 0, 0);
+        icGrid.add(txtT0, 1, 0);
+        icGrid.add(lblX0, 0, 1);
+        icGrid.add(txtX0, 1, 1);
+
+        ColumnConstraints ccLbl = new ColumnConstraints();
+        ccLbl.setMinWidth(32);
+        ColumnConstraints ccInp = new ColumnConstraints();
+        ccInp.setHgrow(Priority.ALWAYS);
+        ccInp.setFillWidth(true);
+        icGrid.getColumnConstraints().addAll(ccLbl, ccInp);
 
         // O botão Trace agora ocupa a largura total, abaixo dos campos
         btnTrace.setMaxWidth(Double.MAX_VALUE);
@@ -256,7 +267,7 @@ private final Button btnExport = new Button(I18n.get("btn.export_png"));
         btnClear.getStyleClass().addAll("btn", "btn-secondary");
         
         // Agrupando os controles de Condição Inicial
-        VBox initialConditionBox = new VBox(8, icGrid, btnTrace);
+        VBox initialConditionBox = new VBox(5, icGrid, btnTrace);
 
         // 11. Botões de Exportação lado a lado
         btnExport.setMaxWidth(Double.MAX_VALUE);
@@ -266,16 +277,16 @@ private final Button btnExport = new Button(I18n.get("btn.export_png"));
         HBox.setHgrow(btnExport, Priority.ALWAYS);
         HBox.setHgrow(btnExportSvg, Priority.ALWAYS);
 
-        btnExport.setMinHeight(32);
-        btnExportSvg.setMinHeight(32);
-        btnAbout.setMinHeight(32);
+        btnExport.setMinHeight(28);
+        btnExportSvg.setMinHeight(28);
+        btnAbout.setMinHeight(28);
         btnAbout.setMaxWidth(Double.MAX_VALUE);
         btnAbout.getStyleClass().addAll("btn", "btn-secondary");
         HBox.setHgrow(btnAbout, Priority.ALWAYS);
         HBox exportBox = new HBox(8, btnExport, btnExportSvg);
-        btnExport.setMinHeight(32);
-        btnExportSvg.setMinHeight(32);
-        btnAbout.setMinHeight(32);
+        btnExport.setMinHeight(28);
+        btnExportSvg.setMinHeight(28);
+        btnAbout.setMinHeight(28);
         btnAbout.setMaxWidth(Double.MAX_VALUE);
         btnAbout.getStyleClass().addAll("btn", "btn-secondary");
 
@@ -301,17 +312,38 @@ initialConditionBox,
     }
 
     private HBox buildStatusBar() {
-        HBox statusBar = new HBox();
+        HBox statusBar = new HBox(8);
         statusBar.setPadding(new Insets(6, 16, 6, 16));
         statusBar.setAlignment(Pos.CENTER_LEFT);
         statusBar.getStyleClass().add("status-bar");
+
+        Button btnFontDown = new Button("A-");
+        Button btnFontReset = new Button("A");
+        Button btnFontUp = new Button("A+");
+        Label lblFontPct = new Label(UiScale.getPercent() + "%");
+        lblFontPct.getStyleClass().add("status-text");
+
+        String zoomBtnStyle = "-fx-font-size: 0.85em; -fx-padding: 2px 7px;";
+        btnFontDown.setStyle(zoomBtnStyle);
+        btnFontReset.setStyle(zoomBtnStyle);
+        btnFontUp.setStyle(zoomBtnStyle);
+
+        Runnable refreshPct = () -> lblFontPct.setText(UiScale.getPercent() + "%");
+        UiScale.addListener(refreshPct);
+
+        btnFontDown.setOnAction(e -> UiScale.decrease());
+        btnFontReset.setOnAction(e -> UiScale.reset());
+        btnFontUp.setOnAction(e -> UiScale.increase());
+
+        HBox zoomBox = new HBox(4, btnFontDown, btnFontReset, btnFontUp, lblFontPct);
+        zoomBox.setAlignment(Pos.CENTER_RIGHT);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         lblCoords.getStyleClass().add("coords-text");
 
-        statusBar.getChildren().addAll(lblStatus, spacer, lblCoords);
+        statusBar.getChildren().addAll(lblStatus, spacer, zoomBox, lblCoords);
         return statusBar;
     }
 
@@ -407,7 +439,8 @@ setStatus(I18n.get("status.define_valid_ode_phase"), true);
                 alert.setResizable(true);
                 alert.setHeaderText(I18n.get("phaseplot.non_autonomous.header"));
 alert.setContentText(I18n.get("phaseplot.non_autonomous.content"));
-                alert.initOwner((Stage) btnPhasePlot.getScene().getWindow());
+                UiScale.applyTo(alert);
+                applyDarkDialogStyle(alert);
                 alert.showAndWait();
                 return;
             }
@@ -436,7 +469,8 @@ alert.setContentText(I18n.get("phaseplot.non_autonomous.content"));
                 alert.setResizable(true);
                 alert.setHeaderText(I18n.get("equilibria.non_autonomous.header"));
                 alert.setContentText(I18n.get("equilibria.non_autonomous.content"));
-                alert.initOwner((Stage) btnCriticalPoints.getScene().getWindow());
+                UiScale.applyTo(alert);
+                applyDarkDialogStyle(alert);
                 alert.showAndWait();
                 return;
             }
@@ -475,10 +509,10 @@ alert.setContentText(I18n.get("phaseplot.non_autonomous.content"));
                 PhasePlotWindow.updateIfOpen(currentODE, canvas.getXMin(), canvas.getXMax());
             });
         });
-        btnGuide.setOnAction(e -> GuideWindow.show((javafx.stage.Stage) btnGuide.getScene().getWindow()));
+        btnGuide.setOnAction(e -> GuideWindow.show((Stage) btnGuide.getScene().getWindow()));
         btnExport.setOnAction(e -> exportFieldImage());
         btnExportSvg.setOnAction(e -> exportFieldSvg());
-        btnAbout.setOnAction(e -> AboutDialog.show((javafx.stage.Stage) btnAbout.getScene().getWindow()));
+        btnAbout.setOnAction(e -> AboutDialog.show((Stage) btnAbout.getScene().getWindow()));
         // Clique interativo no canvas
                 // Sincronização interativa do Pan e Zoom focal
         canvas.setOnBoundsChanged((newTMin, newTMax, newXMin, newXMax) -> {
@@ -754,6 +788,40 @@ setStatus(I18n.format("status.solution_traced", t0, x0, trajectory.getFullOrdere
         return map;
     }
 
+    private void applyDarkDialogStyle(javafx.scene.control.Dialog<?> dialog) {
+        if (dialog == null) return;
+        DialogPane pane = dialog.getDialogPane();
+        String darkDialogCss = "data:text/css," +
+            ".dialog-pane { -fx-background-color: #12161f; -fx-border-color: #2a3346; -fx-border-width: 1px; }" +
+            ".dialog-pane > .header-panel { -fx-background-color: #182030; -fx-border-color: #2a3346; -fx-border-width: 0 0 1 0; }" +
+            ".dialog-pane > .header-panel .label { -fx-text-fill: #f8fafc; -fx-font-weight: bold; -fx-font-size: 14px; }" +
+            ".dialog-pane > .content { -fx-background-color: #12161f; }" +
+            ".dialog-pane > .content .label { -fx-text-fill: #e2e8f0; }" +
+            ".dialog-pane .label { -fx-text-fill: #e2e8f0; }" +
+            ".dialog-pane > .button-bar { -fx-background-color: #12161f; }" +
+            ".dialog-pane .button { -fx-background-color: #28a745; -fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand; }" +
+            ".dialog-pane .button:hover { -fx-background-color: #2eb85c; }" +
+            ".dialog-pane .button:default { -fx-background-color: #28a745; -fx-text-fill: #ffffff; }";
+
+        if (!pane.getStylesheets().contains(darkDialogCss)) {
+            pane.getStylesheets().add(darkDialogCss);
+        }
+
+        dialog.setOnShown(ev -> {
+            if (!pane.getStylesheets().contains(darkDialogCss)) {
+                pane.getStylesheets().add(darkDialogCss);
+            }
+            if (pane.getScene() != null && pane.getScene().getWindow() instanceof Stage dlgStage && dlgStage.getIcons().isEmpty()) {
+                try {
+                    var stream = MainWindow.class.getResourceAsStream("/icons/dfieldX_icon.png");
+                    if (stream != null) {
+                        dlgStage.getIcons().add(new javafx.scene.image.Image(stream));
+                    }
+                } catch (Exception ignored) {}
+            }
+        });
+    }
+
     private void setStatus(String message, boolean isError) {
         lblStatus.setText(message);
         if (isError) {
@@ -770,6 +838,7 @@ setStatus(I18n.format("status.solution_traced", t0, x0, trajectory.getFullOrdere
         );
 
         ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
+        applyDarkDialogStyle(dialog);
         
         Button okBtn = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
         if (okBtn != null) okBtn.setText(I18n.get("dialog.ok"));
@@ -789,6 +858,7 @@ setStatus(I18n.format("status.solution_traced", t0, x0, trajectory.getFullOrdere
         javafx.stage.Stage dialogStage = (javafx.stage.Stage) dialog.getDialogPane().getScene().getWindow();
         javafx.stage.Stage mainStage = (javafx.stage.Stage) this.getScene().getWindow();
         dialogStage.getIcons().addAll(mainStage.getIcons());
+        UiScale.applyTo(dialog);
         var optResult = dialog.showAndWait();
         if (optResult.isEmpty()) return;
 
@@ -830,6 +900,7 @@ setStatus(I18n.format("status.solution_traced", t0, x0, trajectory.getFullOrdere
         );
 
         ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
+        applyDarkDialogStyle(dialog);
         Button okBtn = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
         if (okBtn != null) okBtn.setText(I18n.get("dialog.ok"));
 
@@ -848,6 +919,7 @@ setStatus(I18n.format("status.solution_traced", t0, x0, trajectory.getFullOrdere
         javafx.stage.Stage dialogStage = (javafx.stage.Stage) dialog.getDialogPane().getScene().getWindow();
         javafx.stage.Stage mainStage = (javafx.stage.Stage) this.getScene().getWindow();
         dialogStage.getIcons().addAll(mainStage.getIcons());
+        UiScale.applyTo(dialog);
         var optResult = dialog.showAndWait();
         if (optResult.isEmpty()) return;
 

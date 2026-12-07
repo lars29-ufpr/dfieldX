@@ -46,8 +46,9 @@ public class IsoclinesWindow {
 
         Stage stage = new Stage();
         openStage = stage;
-        stage.initOwner(ownerStage);
+        stage.initOwner(null);
         stage.initModality(Modality.NONE);
+        stage.setOnShown(ev -> { stage.toFront(); stage.requestFocus(); });
         stage.setTitle(I18n.get("isoclines.title"));
 
         try {

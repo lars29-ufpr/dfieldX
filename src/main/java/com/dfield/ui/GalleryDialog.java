@@ -3,6 +3,7 @@ package com.dfield.ui;
 import com.dfield.core.EquationExample;
 import com.dfield.core.ExampleLibrary;
 import com.dfield.util.I18n;
+import com.dfield.util.UiScale;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -47,6 +48,7 @@ public class GalleryDialog extends Dialog<EquationExample> {
         setResizable(true);
 
         DialogPane dialogPane = getDialogPane();
+        UiScale.applyTo(dialogPane);
         dialogPane.setPrefSize(850, 560);
 
         // Estilos CSS

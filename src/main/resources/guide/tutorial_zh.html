@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>dfieldX — 微分方程模型教程指南</title>
+  <style>
+    body {
+      font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #0f131a;
+      color: #e2e8f0;
+      line-height: 1.65;
+      margin: 0;
+      padding: 24px 32px;
+    }
+    h1, h2 {
+      color: #38bdf8;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+    code {
+      background: #1e293b;
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+    }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>dfieldX — 一维常微分方程与方向场教程指南</h1>
+  <p>本指南介绍如何使用 <strong>dfieldX</strong> 探索一维常微分方程 <code>dx/dt = f(t, x)</code> 的定性行为与数值解。</p>
+
+  <h2>1. 方向场与初始条件</h2>
+  <div class="box">
+    <ul>
+      <li><strong>定义域与参数：</strong>在左侧面板设置 <code>t</code> 和 <code>x</code> 的范围，必要时声明参数（例如 <code>a=1.0, b=2.0</code>）。</li>
+      <li><strong>更新方向场：</strong>修改方程或参数后点击更新方向场，查看斜率场变化。</li>
+      <li><strong>绘制轨线：</strong>输入初始条件 <code>(t0, x0)</code> 并点击绘制，或直接在画布中点击任一点生成数值轨线。</li>
+    </ul>
+  </div>
+
+  <h2>2. 等倾线、平衡点与相图</h2>
+  <div class="box">
+    <ul>
+      <li><strong>等倾线（Isoclines）：</strong>查看满足 <code>f(t, x) = c</code> 的曲线，特别是零等倾线 <code>c = 0</code>（水平切线）。</li>
+      <li><strong>平衡点（Equilibria）：</strong>适用于自治方程 <code>dx/dt = f(x)</code>，帮助识别吸引子、排斥子与半稳定点。</li>
+      <li><strong>x' 对 x 相图：</strong>直观观察变化率 <code>x'</code> 随状态变量 <code>x</code> 的变化。</li>
+    </ul>
+  </div>
+
+  <h2>3. 模型库与图像导出</h2>
+  <div class="box">
+    <ul>
+      <li><strong>模型库：</strong>包含种群增长、逻辑斯蒂收获、阿利效应、冷却定律、电路、化学反应与分岔等经典模型。</li>
+      <li><strong>导出 PNG / SVG：</strong>支持深色、白色与透明背景，方便用于讲义、论文与 LaTeX 文档。</li>
+    </ul>
+  </div>
+</body>
+</html>

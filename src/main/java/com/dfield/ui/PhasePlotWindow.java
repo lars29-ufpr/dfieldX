@@ -41,8 +41,16 @@ public class PhasePlotWindow extends Stage {
         this.xMin = xMin;
         this.xMax = xMax;
 
-        initOwner(owner);
+        initOwner(null);
         initModality(Modality.NONE);
+        try (java.io.InputStream iconStream = PhasePlotWindow.class.getResourceAsStream("/icons/dfieldX_icon.png")) {
+            if (iconStream != null) {
+                javafx.scene.image.Image appIcon = new javafx.scene.image.Image(iconStream);
+                if (!appIcon.isError()) {
+                    getIcons().add(appIcon);
+                }
+            }
+        } catch (Exception ignored) {}
         setTitle(I18n.get("phaseplot.title"));
         setWidth(560);
         setHeight(460);

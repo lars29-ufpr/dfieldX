@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>dfieldX — 微分方程式モデルチュートリアルガイド</title>
+  <style>
+    body {
+      font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: #0f131a;
+      color: #e2e8f0;
+      line-height: 1.65;
+      margin: 0;
+      padding: 24px 32px;
+    }
+    h1, h2 {
+      color: #38bdf8;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+    code {
+      background: #1e293b;
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+    }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>dfieldX — 1次元常微分方程式と方向場チュートリアルガイド</h1>
+  <p>このガイドでは、<strong>dfieldX</strong> を用いて1次元常微分方程式 <code>dx/dt = f(t, x)</code> の定性的挙動と数値解を調べる方法を説明します。</p>
+
+  <h2>1. 方向場と初期条件</h2>
+  <div class="box">
+    <ul>
+      <li><strong>定義域とパラメータ：</strong>左パネルで <code>t</code> と <code>x</code> の範囲を設定し、必要に応じて <code>a=1.0, b=2.0</code> のようにパラメータを定義します。</li>
+      <li><strong>方向場の更新：</strong>式やパラメータを変更したら方向場を更新し、勾配場の変化を確認します。</li>
+      <li><strong>軌道の描画：</strong>初期条件 <code>(t0, x0)</code> を指定して描画するか、キャンバス上をクリックして数値軌道を生成します。</li>
+    </ul>
+  </div>
+
+  <h2>2. 等傾線・平衡点・相図</h2>
+  <div class="box">
+    <ul>
+      <li><strong>等傾線：</strong><code>f(t, x) = c</code> を満たす曲線を調べます。特に <code>c = 0</code> のゼロ等傾線は水平な接線に対応します。</li>
+      <li><strong>平衡点：</strong>自励方程式 <code>dx/dt = f(x)</code> に対して平衡点を解析し、安定性や分岐を確認できます。</li>
+      <li><strong>x' と x の相図：</strong>状態変数 <code>x</code> に対する変化率 <code>x'</code> の振る舞いを視覚化します。</li>
+    </ul>
+  </div>
+
+  <h2>3. モデルギャラリーと書き出し</h2>
+  <div class="box">
+    <ul>
+      <li><strong>モデルギャラリー：</strong>個体群成長、漁獲ロジスティック、アリー効果、冷却法則、回路、反応速度論、分岐モデルなどを収録しています。</li>
+      <li><strong>PNG / SVG 書き出し：</strong>ダーク背景・白背景・透過背景に対応しており、講義資料や論文、LaTeX 文書に活用できます。</li>
+    </ul>
+  </div>
+</body>
+</html>

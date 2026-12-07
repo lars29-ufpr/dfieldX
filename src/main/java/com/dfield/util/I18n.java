@@ -30,6 +30,10 @@ public class I18n {
             setLocale(new Locale("de", "DE")); // Alemão
         } else if (lang.equals("it")) {
             setLocale(new Locale("it", "IT")); // Italiano
+        } else if (lang.equals("zh")) {
+            setLocale(Locale.SIMPLIFIED_CHINESE); // Chinês simplificado
+        } else if (lang.equals("ja")) {
+            setLocale(Locale.JAPANESE); // Japonês
         } else {
             setLocale(Locale.ENGLISH); // Fallback padrão
         }

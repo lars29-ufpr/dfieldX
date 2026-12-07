@@ -4,7 +4,7 @@
 
 .root {
     -fx-font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
-    -fx-font-size: 13px;
+    -fx-font-size: 13.5px;
     -fx-base: #12161f;
     -fx-background: #12161f;
     -fx-control-inner-background: #1a1e29;
@@ -17,21 +17,20 @@
 
 .sidebar-pane {
     -fx-background-color: #181d28;
-    -fx-padding: 12px;
-    -fx-spacing: 10px;
+    -fx-padding: 8px 12px;
+    -fx-spacing: 5px;
     -fx-border-color: #232b3d;
     -fx-border-width: 0 1px 0 0;
 }
 
 .section-title {
     -fx-text-fill: #00d2d3;
-    -fx-font-size: 14px;
+    -fx-font-size: 1.0741em;
     -fx-font-weight: bold;
 }
 
 /* Rótulos e Textos */
 .label {
-    -fx-min-width: USE_PREF_SIZE;
     -fx-text-fill: #c8d6e5;
 }
 
@@ -42,7 +41,7 @@
     -fx-border-color: #2d3748;
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
-    -fx-padding: 5px 8px;
+    -fx-padding: 4px 8px;
 }
 
 .text-field:focused {
@@ -70,13 +69,13 @@
    ========================================================================== */
 
 .button {
+    -fx-font-size: 1.0741em;
     -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
     -fx-background-radius: 5px;
     -fx-border-radius: 5px;
-    -fx-padding: 7px 14px;
+    -fx-padding: 5px 10px;
     -fx-cursor: hand;
-    -fx-min-width: USE_PREF_SIZE;
 }
 
 /* Verde: Ações Principais (Atualizar Campo / Traçar) */
@@ -131,13 +130,13 @@
 
 .status-text {
     -fx-text-fill: #8395a7;
-    -fx-font-size: 11px;
+    -fx-font-size: 0.8519em;
 }
 
 .coords-text {
     -fx-text-fill: #00d2d3;
     -fx-font-family: "Consolas", monospace;
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9259em;
     -fx-font-weight: bold;
 }
 
@@ -155,9 +154,8 @@
 }
 
 .dialog-pane > .header-panel > .label {
-    -fx-min-width: USE_PREF_SIZE;
     -fx-text-fill: #e1e7f0;
-    -fx-font-size: 14px;
+    -fx-font-size: 1.0741em;
     -fx-font-weight: bold;
 }
 
@@ -165,7 +163,7 @@
 .dialog-pane:header .header-panel .label,
 .dialog-pane > .content {
     -fx-text-fill: #c8d1de;
-    -fx-font-size: 12px;
+    -fx-font-size: 0.963em;
 }
 
 .dialog-pane .combo-box {
@@ -186,7 +184,6 @@
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
     -fx-cursor: hand;
-    -fx-min-width: USE_PREF_SIZE;
     -fx-padding: 6px 14px;
 }
 
@@ -197,8 +194,4 @@
 .dialog-pane .button-bar .button:default {
     -fx-background-color: #28a745;
     -fx-border-color: #28a745;
-}
-
-.dialog-pane .button-bar .button:default:hover {
-    -fx-background-color: #2eb85c;
 }

@@ -1,4 +1,4 @@
-> **Language / Idioma:** **English** | [Português](README_pt_BR.md) | [Español](README_es.md) | [Français](README_fr.md) | [Русский](README_ru.md) | [Български](README_bg.md) | [Українська](README_uk.md) | [Deutsch](README_de.md) | [Italiano](README_it.md)
+> **Language / Idioma:** **English** | [Português](README_pt_BR.md) | [Español](README_es.md) | [Français](README_fr.md) | [Русский](README_ru.md) | [Български](README_bg.md) | [Українська](README_uk.md) | [Deutsch](README_de.md) | [Italiano](README_it.md) | [日本語](README_ja.md) | [简体中文](README_zh.md)
 
 ---
 
@@ -61,6 +61,10 @@ Verify your local Java installation by running:
 ```bash
 java -version
 ```
+
+## Linux Desktop & Wayland / KWin Note
+
+On Linux sessions running **Wayland** (such as KDE Plasma / **KWin**), secondary dialogs or window positioning may follow compositor rules slightly differently from X11. If you notice any window placement or focus quirk under Wayland/KWin, testing on an X11 session or launching with `-Dglass.platform=gtk` / `GDK_BACKEND=x11` can help isolate compositor behavior.
 
 ## Credits and License
 
