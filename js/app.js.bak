@@ -1,0 +1,1255 @@
+const APP_VERSION = '2.0 (2026)';
+
+// js/app.js — Aplicação principal do dfieldX v2.0 · 2.0 (2026)
+
+import { SUPPORTED_LOCALES, I18nManager } from './i18n.js';
+import { ComputeWorkerPool } from './compute-pool.js';
+import { isEffectivelyAutonomous } from './analysis-1d.js';
+
+const PREDEFINED_EXAMPLES = [
+  ['1', 'Malthus', 'Biomatemática', 't', 'x', 'r * x', 'r=0.5', 0, 10, 0, 10],
+  ['2', 'Verhulst', 'Biomatemática', 't', 'x', 'r * x * (1 - x / K)', 'r=0.8, K=5.0', 0, 10, 0, 7],
+  ['3', 'Colheita Constante', 'Biomatemática', 't', 'x', 'r * x * (1 - x / K) - h', 'r=1.0, K=8.0, h=1.5', 0, 12, 0, 10],
+  ['4', 'Colheita por Esforço', 'Biomatemática', 't', 'x', 'r * x * (1 - x / K) - E * x', 'r=1.0, K=10.0, E=0.3', 0, 15, 0, 12],
+  ['5', 'Colheita Sazonal', 'Biomatemática', 't', 'x', 'r * x * (1 - x / K) - h0 * (1 + A * sin(w * t))', 'r=0.8, K=6.0, h0=0.8, A=0.5, w=1.0', 0, 20, 0, 8],
+  ['6', 'Efeito Allee', 'Biomatemática', 't', 'x', 'r * x * (1 - x / K) * (x / a - 1)', 'r=0.5, a=1.5, K=6.0', 0, 15, 0, 8],
+  ['7', 'Gompertz', 'Biomatemática', 't', 'x', '-a * x * log(b * x)', 'a=0.5, b=0.15', 0, 12, 0, 10],
+  ['8', 'Von Bertalanffy', 'Biomatemática', 't', 'x', 'a * cbrt(x)^2 - b * x', 'a=1.5, b=0.5', 0, 15, 0, 35],
+  ['9', 'Newton Resfriamento', 'Física', 't', 'T', '-k * (T - Tamb)', 'k=0.4, Tamb=22.0', 0, 12, 0, 100],
+  ['10', 'Newton Oscilante', 'Física', 't', 'T', '-k * (T - (T0 + A * sin(w * t)))', 'k=0.5, T0=20.0, A=10.0, w=1.0', 0, 15, 0, 45],
+  ['11', 'Arrasto Stokes', 'Física', 't', 'v', 'g - (k / m) * v', 'g=9.8, k=2.0, m=1.0', 0, 6, 0, 10],
+  ['12', 'Arrasto Quadrático', 'Física', 't', 'v', 'g - gamma * v^2', 'g=9.8, gamma=0.05', 0, 8, 0, 20],
+  ['13', 'Torricelli', 'Física', 't', 'h', '-c * sqrt(h)', 'c=0.8', 0, 8, 0, 5],
+  ['14', 'Circuito RL/RC', 'Física', 't', 'I', '-a * I + b * cos(w * t)', 'a=1.0, b=5.0, w=2.0', 0, 15, -6, 6],
+  ['15', 'Cadeia de Bateman', 'Física', 't', 'x', 'l1 * N0 * exp(-l1 * t) - l2 * x', 'l1=0.8, l2=0.2, N0=10.0', 0, 10, 0, 8],
+  ['16', 'Reação Reversível', 'Química', 't', 'x', 'kf * (A0 - x) - kr * x', 'kf=0.6, kr=0.2, A0=5.0', 0, 8, 0, 6],
+  ['17', 'Reação Autocatalítica', 'Química', 't', 'x', 'k * x * (C0 - x)', 'k=0.5, C0=6.0', 0, 6, 0, 8],
+  ['18', 'Tanque CSTR', 'Química', 't', 'C', '(q / V) * (Cin - C)', 'q=2.0, V=10.0, Cin=8.0', 0, 20, 0, 10],
+  ['19', 'Linear t - x', 'Matemática', 't', 'x', 't - x', '', -4, 4, -4, 4],
+  ['20', 'Riccati', 'Matemática', 't', 'x', 'x^2 - t', '', -3, 4, -3, 4],
+  ['21', 'Sela-Nó', 'Matemática', 't', 'x', 'r + x^2', 'r=-1.0', -4, 4, -3, 3],
+  ['22', 'Blow-up', 'Matemática', 't', 'x', '1 + x^2', '', -2, 2, -6, 6],
+];
+
+const i18n = new I18nManager();
+const pool = new ComputeWorkerPool({ workerUrl: './js/dfield-worker.js' });
+
+const state = {
+  fieldSegments: new Float64Array(0),
+  isoclineCoords: new Float64Array(0),
+  equilibria: [],
+  trajectories: [], // { forward: Float64Array, backward: Float64Array }
+  deferredInstallPrompt: null,
+};
+
+const els = {
+  lobbyView: document.getElementById('lobby-view'),
+  appView: document.getElementById('app-view'),
+  localeSelects: [document.getElementById('locale-select'), document.getElementById('locale-select-app')],
+  installBtns: [document.getElementById('btn-install-pwa'), document.getElementById('btn-install-pwa-app')],
+  btnEnterApp: document.getElementById('btn-enter-app'),
+  btnBackLobby: document.getElementById('btn-back-lobby'),
+  odeInput: document.getElementById('ode-input'),
+  paramsInput: document.getElementById('params-input'),
+  indepVar: document.getElementById('indep-var'),
+  depVar: document.getElementById('dep-var'),
+  tMin: document.getElementById('t-min'),
+  tMax: document.getElementById('t-max'),
+  xMin: document.getElementById('x-min'),
+  xMax: document.getElementById('x-max'),
+  btnPlot: document.getElementById('btn-plot'),
+  btnGallery: document.getElementById('btn-gallery'),
+  btnToggleSliders: document.getElementById('btn-toggle-sliders'),
+  btnToggleIsoclines: document.getElementById('btn-toggle-isoclines'),
+  btnEquilibria: document.getElementById('btn-equilibria'),
+  btnClearCurves: document.getElementById('btn-clear-curves'),
+  panelSliders: document.getElementById('panel-sliders'),
+  slidersBody: document.getElementById('sliders-body'),
+  panelIsoclines: document.getElementById('panel-isoclines'),
+  chkShowIsocline: document.getElementById('chk-show-isocline'),
+  chkLockZero: document.getElementById('chk-lock-zero'),
+  isoclineC: document.getElementById('isocline-c'),
+  isoclineCVal: document.getElementById('isocline-c-val'),
+  heavyBanner: document.getElementById('heavy-load-banner'),
+  btnDismissHeavy: document.getElementById('btn-dismiss-heavy'),
+  canvas: document.getElementById('field-canvas'),
+  statusBar: document.getElementById('status-bar'),
+  dialogGuide: document.getElementById('dialog-guide'),
+  dialogAbout: document.getElementById('dialog-about'),
+  dialogGallery: document.getElementById('dialog-gallery'),
+  galleryList: document.getElementById('gallery-list'),
+};
+
+function parseParamsString(str) {
+  const params = {};
+  if (!str || !str.trim()) return params;
+  for (const part of str.split(',')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = Number(part.slice(idx + 1).trim());
+    if (key && Number.isFinite(val)) {
+      params[key] = val;
+    }
+  }
+  return params;
+}
+
+function serializeParams(params) {
+  return Object.entries(params)
+    .map(([k, v]) => `${k}=${Number(v.toFixed(4))}`)
+    .join(', ');
+}
+
+const TRAJECTORY_COLORS = [
+  '#38bdf8', // ciano-celeste
+  '#f43f5e', // vermelho-coral
+  '#4ade80', // verde-esmeralda
+  '#fbbf24', // âmbar-dourado
+  '#c084fc', // violeta-lavanda
+  '#fb923c', // laranja-vivo
+  '#2dd4bf', // turquesa
+  '#f472b6', // magenta-rosa
+  '#a3e635', // verde-lima
+  '#60a5fa', // azul-cobalto
+];
+
+function getCurrentConfig() {
+  return {
+    expression: els.odeInput.value.trim(),
+    independentVar: els.indepVar.value.trim() || 't',
+    dependentVar: els.depVar.value.trim() || 'x',
+    parameters: parseParamsString(els.paramsInput.value),
+    bounds: {
+      tMin: Number(els.tMin.value),
+      tMax: Number(els.tMax.value),
+      xMin: Number(els.xMin.value),
+      xMax: Number(els.xMax.value),
+    },
+  };
+}
+
+function triggerHeavyLoadBanner(show = true) {
+  if (!els.heavyBanner) return;
+  els.heavyBanner.hidden = !show;
+}
+
+function rebuildSliders() {
+  const params = parseParamsString(els.paramsInput.value);
+  els.slidersBody.innerHTML = '';
+  const entries = Object.entries(params);
+  if (entries.length === 0) {
+    els.slidersBody.textContent = '—';
+    return;
+  }
+
+  for (const [name, val] of entries) {
+    const span = Math.max(2, Math.abs(val) * 2.5);
+    const min = Number((val - span).toFixed(3));
+    const max = Number((val + span).toFixed(3));
+    const step = Number((span / 100).toFixed(4)) || 0.05;
+
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+
+    const label = document.createElement('label');
+    const valSpan = document.createElement('strong');
+    valSpan.textContent = String(val);
+    label.textContent = `${name} = `;
+    label.appendChild(valSpan);
+
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    input.value = String(val);
+
+    input.addEventListener('input', () => {
+      const nextVal = Number(input.value);
+      valSpan.textContent = String(nextVal);
+      const current = parseParamsString(els.paramsInput.value);
+      current[name] = nextVal;
+      els.paramsInput.value = serializeParams(current);
+      recomputeAll(true);
+    });
+
+    row.appendChild(label);
+    row.appendChild(input);
+    els.slidersBody.appendChild(row);
+  }
+}
+
+function worldToCanvas(t, x, bounds, width, height) {
+  const px = ((t - bounds.tMin) / (bounds.tMax - bounds.tMin)) * width;
+  const py = height - ((x - bounds.xMin) / (bounds.xMax - bounds.xMin)) * height;
+  return [px, py];
+}
+
+function canvasToWorld(px, py, bounds, width, height) {
+  const t = bounds.tMin + (px / width) * (bounds.tMax - bounds.tMin);
+  const x = bounds.xMin + ((height - py) / height) * (bounds.xMax - bounds.xMin);
+  return [t, x];
+}
+
+
+function forEachOrderedTrajectoryPoint(traj, visitor) {
+  const bwd = traj.backward;
+  const fwd = traj.forward;
+
+  if (bwd && bwd.length >= 2) {
+    for (let i = bwd.length - 2; i >= 0; i -= 2) {
+      visitor(bwd[i], bwd[i + 1]);
+    }
+  }
+
+  if (fwd && fwd.length >= 2) {
+    const startIdx =
+      bwd && bwd.length >= 2 && bwd[0] === fwd[0] && bwd[1] === fwd[1] ? 2 : 0;
+    for (let i = startIdx; i + 1 < fwd.length; i += 2) {
+      visitor(fwd[i], fwd[i + 1]);
+    }
+  }
+}
+
+function renderCanvas() {
+  const canvas = els.canvas;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) {
+    if (!els.appView.hidden) {
+      requestAnimationFrame(() => renderCanvas());
+    }
+    return;
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width;
+  const h = rect.height;
+  const cfg = getCurrentConfig();
+  const { bounds } = cfg;
+
+  ctx.fillStyle = '#1c1f24';
+  ctx.fillRect(0, 0, w, h);
+
+  // Grade discreta e marcações numéricas nos eixos
+  const drawGridAndTicks = () => {
+    const niceStep = (span, targetLines = 7) => {
+      const raw = Math.abs(span) / targetLines;
+      if (!Number.isFinite(raw) || raw <= 0) return 1;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / pow10;
+      const mult = norm < 1.5 ? 1 : norm < 3.5 ? 2 : norm < 7.5 ? 5 : 10;
+      return mult * pow10;
+    };
+
+    const tStep = niceStep(bounds.tMax - bounds.tMin, 8);
+    const xStep = niceStep(bounds.xMax - bounds.xMin, 7);
+
+    ctx.strokeStyle = '#282c34';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#8b95a5';
+    ctx.font = '11px "JetBrains Mono", monospace';
+
+    const yAxisPy = (bounds.xMin <= 0 && bounds.xMax >= 0)
+      ? worldToCanvas(bounds.tMin, 0, bounds, w, h)[1]
+      : h - 18;
+    const xAxisPx = (bounds.tMin <= 0 && bounds.tMax >= 0)
+      ? worldToCanvas(0, bounds.xMin, bounds, w, h)[0]
+      : 38;
+
+    const tStart = Math.ceil(bounds.tMin / tStep) * tStep;
+    for (let tv = tStart; tv <= bounds.tMax + 1e-9; tv += tStep) {
+      const [px] = worldToCanvas(tv, bounds.xMin, bounds, w, h);
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+      if (Math.abs(tv) > 1e-9) {
+        ctx.fillText(tv.toFixed(2), px + 3, Math.min(h - 6, Math.max(14, yAxisPy - 4)));
+      }
+    }
+
+    const xStart = Math.ceil(bounds.xMin / xStep) * xStep;
+    for (let xv = xStart; xv <= bounds.xMax + 1e-9; xv += xStep) {
+      const [, py] = worldToCanvas(bounds.tMin, xv, bounds, w, h);
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.stroke();
+      if (Math.abs(xv) > 1e-9) {
+        ctx.fillText(xv.toFixed(2), Math.min(w - 42, Math.max(6, xAxisPx + 5)), py - 4);
+      }
+    }
+  };
+  drawGridAndTicks();
+
+  // Eixos principais t = 0 e x = 0 em ciano vibrante (#00bcd4)
+  ctx.strokeStyle = '#00bcd4';
+  ctx.lineWidth = 1.6;
+  if (bounds.tMin <= 0 && bounds.tMax >= 0) {
+    const [xAxisPx] = worldToCanvas(0, bounds.xMin, bounds, w, h);
+    ctx.beginPath();
+    ctx.moveTo(xAxisPx, 0);
+    ctx.lineTo(xAxisPx, h);
+    ctx.stroke();
+  }
+  if (bounds.xMin <= 0 && bounds.xMax >= 0) {
+    const [, yAxisPy] = worldToCanvas(bounds.tMin, 0, bounds, w, h);
+    ctx.beginPath();
+    ctx.moveTo(0, yAxisPy);
+    ctx.lineTo(w, yAxisPy);
+    ctx.stroke();
+  }
+
+  const segs = state.fieldSegments;
+  ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  for (let i = 0; i + 3 < segs.length; i += 4) {
+    const t0 = segs[i];
+    const x0 = segs[i + 1];
+    const t1 = segs[i + 2];
+    const x1 = segs[i + 3];
+    if (!Number.isFinite(t0) || !Number.isFinite(x0) || !Number.isFinite(t1) || !Number.isFinite(x1)) {
+      continue;
+    }
+    const [px0, py0] = worldToCanvas(t0, x0, bounds, w, h);
+    const [px1, py1] = worldToCanvas(t1, x1, bounds, w, h);
+    ctx.moveTo(px0, py0);
+    ctx.lineTo(px1, py1);
+  }
+  ctx.stroke();
+
+  // Isóclina ativa
+  if (els.chkShowIsocline.checked && state.isoclineCoords.length >= 4) {
+    const iso = state.isoclineCoords;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i + 3 < iso.length; i += 4) {
+      const [px0, py0] = worldToCanvas(iso[i], iso[i + 1], bounds, w, h);
+      const [px1, py1] = worldToCanvas(iso[i + 2], iso[i + 3], bounds, w, h);
+      ctx.moveTo(px0, py0);
+      ctx.lineTo(px1, py1);
+    }
+    ctx.stroke();
+  }
+
+  // Pontos de equilíbrio 1D
+  for (const eq of state.equilibria) {
+    const [, pyEq] = worldToCanvas(bounds.tMin, eq.x, bounds, w, h);
+    ctx.strokeStyle = eq.stability === 'stable' ? '#22c55e' : eq.stability === 'unstable' ? '#ef4444' : '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, pyEq);
+    ctx.lineTo(w, pyEq);
+    ctx.stroke();
+  }
+
+  // Trajetórias
+  ctx.lineWidth = 2.1;
+  const yLimitMin = -h * 4.0;
+  const yLimitMax = h * 5.0;
+
+  for (let idx = 0; idx < state.trajectories.length; idx += 1) {
+    const traj = state.trajectories[idx];
+    const color = traj.color || TRAJECTORY_COLORS[idx % TRAJECTORY_COLORS.length];
+    ctx.strokeStyle = color;
+
+    ctx.beginPath();
+    let penDown = false;
+    let hasDrawableSegment = false;
+
+    forEachOrderedTrajectoryPoint(traj, (tv, xv) => {
+      const [px, py] = worldToCanvas(tv, xv, bounds, w, h);
+      if (!Number.isFinite(px) || !Number.isFinite(py) || py < yLimitMin || py > yLimitMax) {
+        penDown = false;
+        return;
+      }
+      if (!penDown) {
+        ctx.moveTo(px, py);
+        penDown = true;
+      } else {
+        ctx.lineTo(px, py);
+        hasDrawableSegment = true;
+      }
+    });
+
+    if (hasDrawableSegment) ctx.stroke();
+
+    if (traj.seed && Number.isFinite(traj.seed.t0) && Number.isFinite(traj.seed.x0)) {
+      const [sx, sy] = worldToCanvas(traj.seed.t0, traj.seed.x0, bounds, w, h);
+      if (Number.isFinite(sx) && Number.isFinite(sy) && sy >= yLimitMin && sy <= yLimitMax) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+async function solveTrajectoryForSeed(cfg, t0, x0, generationId) {
+  const tSpan = Math.max(1e-3, cfg.bounds.tMax - cfg.bounds.tMin);
+  return pool.runJob(
+    "trajectory",
+    {
+      ...cfg,
+      t0,
+      x0,
+      solverOpts: {
+        initialStep: Math.min(0.05, Math.max(1e-4, tSpan * 0.005)),
+        tol: 1e-6,
+        hMin: 1e-6,
+        hMax: Math.min(0.5, Math.max(0.02, tSpan * 0.025)),
+        maxSteps: 12000,
+      },
+    },
+    { generationId }
+  );
+}
+
+// Chamado por Zoom/Pan/Resize/Isóclina: NÃO toca em state.trajectories nem state.equilibria
+async function updateFieldAndIsocline() {
+  const gen = pool.bumpGeneration();
+  const cfg = getCurrentConfig();
+
+  try {
+    const fieldRes = await pool.runJob(
+      "directionField",
+      { ...cfg, cols: 32, rows: 24, segmentScale: 0.42 },
+      { generationId: gen }
+    );
+    if (!fieldRes.stale && fieldRes.data) {
+      state.fieldSegments = fieldRes.data.segments;
+      els.statusBar.textContent = i18n.t("status.field_updated", {
+        ms: fieldRes.data.elapsedMs.toFixed(1),
+        ver: APP_VERSION,
+      });
+      renderCanvas();
+    }
+
+    if (els.chkShowIsocline.checked) {
+      const isoRes = await pool.runJob(
+        "isocline",
+        { ...cfg, cSlope: Number(els.isoclineC.value), gridT: 90, gridX: 90 },
+        { generationId: gen }
+      );
+      if (!isoRes.stale && isoRes.data) {
+        state.isoclineCoords = isoRes.data.coords;
+        renderCanvas();
+      }
+    }
+  } catch (err) {
+    els.statusBar.textContent = `Erro: ${err.message}`;
+  }
+}
+
+// Chamado quando EDO ou parâmetros mudam (btnPlot ou Sliders)
+async function recomputeAll(keepTrajectories = false) {
+  const savedSeeds = keepTrajectories
+    ? state.trajectories.map((tr) => ({ seed: tr.seed, color: tr.color }))
+    : [];
+
+  if (!keepTrajectories) {
+    state.trajectories = [];
+  }
+  state.equilibria = [];
+  triggerHeavyLoadBanner(false);
+
+  await updateFieldAndIsocline();
+
+  if (!keepTrajectories || savedSeeds.length === 0) {
+    renderCanvas();
+    return;
+  }
+
+  const gen = pool.generationId;
+  const cfg = getCurrentConfig();
+  const nextTrajs = [];
+
+  for (const item of savedSeeds) {
+    const res = await solveTrajectoryForSeed(cfg, item.seed.t0, item.seed.x0, gen);
+    if (!res || res.stale || !res.data) return;
+    nextTrajs.push({
+      seed: item.seed,
+      color: item.color,
+      forward: res.data.forwardCoords,
+      backward: res.data.backwardCoords,
+      forwardReason: res.data.metrics?.forwardReason ?? "COMPLETED",
+      backwardReason: res.data.metrics?.backwardReason ?? "COMPLETED",
+    });
+  }
+
+  if (gen === pool.generationId) {
+    state.trajectories = nextTrajs;
+    renderCanvas();
+  }
+}
+
+
+function enableFloatingDrag(panel) {
+  if (!panel || panel.dataset.v3DragBound === '1') return;
+  panel.dataset.v3DragBound = '1';
+  panel.style.position = 'fixed';
+  panel.style.zIndex = '45';
+  panel.style.cursor = 'grab';
+
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  panel.addEventListener('pointerdown', (ev) => {
+    if (ev.target && ev.target.closest('input, button, select, textarea, label')) return;
+    dragging = true;
+    panel.style.cursor = 'grabbing';
+    const rect = panel.getBoundingClientRect();
+    panel.style.left = `${rect.left}px`;
+    panel.style.top = `${rect.top}px`;
+    panel.style.right = 'auto';
+    panel.style.bottom = 'auto';
+    offsetX = ev.clientX - rect.left;
+    offsetY = ev.clientY - rect.top;
+    panel.setPointerCapture?.(ev.pointerId);
+  });
+
+  panel.addEventListener('pointermove', (ev) => {
+    if (!dragging) return;
+    const maxX = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+    const maxY = Math.max(8, window.innerHeight - panel.offsetHeight - 8);
+    const nextX = Math.min(maxX, Math.max(8, ev.clientX - offsetX));
+    const nextY = Math.min(maxY, Math.max(8, ev.clientY - offsetY));
+    panel.style.left = `${nextX}px`;
+    panel.style.top = `${nextY}px`;
+  });
+
+  const stopDrag = (ev) => {
+    if (!dragging) return;
+    dragging = false;
+    panel.style.cursor = 'grab';
+    try { panel.releasePointerCapture?.(ev.pointerId); } catch {}
+  };
+  panel.addEventListener('pointerup', stopDrag);
+  panel.addEventListener('pointercancel', stopDrag);
+}
+
+async function addTrajectory(t0, x0) {
+  if (!Number.isFinite(t0) || !Number.isFinite(x0)) return;
+  const gen = pool.generationId;
+  const cfg = getCurrentConfig();
+
+  try {
+    const res = await solveTrajectoryForSeed(cfg, t0, x0, gen);
+    if (!res || res.stale || !res.data) return;
+
+    const color = TRAJECTORY_COLORS[state.trajectories.length % TRAJECTORY_COLORS.length];
+    const forward = res.data.forwardCoords;
+    const backward = res.data.backwardCoords;
+    console.log('[dfieldX debug]', {
+      t0,
+      x0,
+      fwdReason: res.data.metrics?.forwardReason,
+      bwdReason: res.data.metrics?.backwardReason,
+      fwdLen: forward?.length,
+      bwdLen: backward?.length,
+      fwdHead: Array.from(forward?.slice(0, 6) || []),
+      bwdHead: Array.from(backward?.slice(0, 6) || []),
+    });
+
+    state.trajectories.push({
+      seed: { t0, x0 },
+      color,
+      forward,
+      backward,
+      forwardReason: res.data.metrics?.forwardReason ?? "COMPLETED",
+      backwardReason: res.data.metrics?.backwardReason ?? "COMPLETED",
+    });
+
+    if (res.data.metrics?.heavyLoad) {
+      triggerHeavyLoadBanner(true);
+    }
+
+    const ms = Number(res.data.metrics?.elapsedMs ?? 0);
+    const ptsCount = Math.floor((forward.length + backward.length) / 2);
+    els.statusBar.textContent = `Curva (${t0.toFixed(2)}, ${x0.toFixed(2)}) · ${ptsCount} pts · ${ms.toFixed(1)} ms · v2.0 (2026)`;
+    renderCanvas();
+  } catch (err) {
+    els.statusBar.textContent = `Erro na trajetória: ${err.message}`;
+  }
+}
+
+function applyLocale(locale) {
+  const active = i18n.setLocale(locale);
+  document.documentElement.lang = active;
+  for (const sel of els.localeSelects) {
+    if (sel) sel.value = active;
+  }
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const key = node.getAttribute('data-i18n');
+    node.textContent = i18n.t(key);
+  });
+  if (typeof populateGallery === 'function') {
+    populateGallery();
+  setupGalleryControls();
+  }
+}
+
+let gallerySelectedArea = 'all';
+let gallerySearchQuery = '';
+
+function normalizeGalleryText(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function populateGallery() {
+  if (!els.galleryList) return;
+  els.galleryList.innerHTML = '';
+
+  const qNorm = normalizeGalleryText(gallerySearchQuery);
+  const areaNorm = normalizeGalleryText(gallerySelectedArea);
+  let shown = 0;
+
+  for (const ex of PREDEFINED_EXAMPLES) {
+    const [, name, cat, tVar, xVar, expr, paramsStr, t0, t1, x0, x1] = ex;
+    const catNorm = normalizeGalleryText(cat);
+
+    if (areaNorm !== 'all') {
+      const catTokens = catNorm.split(/[^a-z0-9]+/).filter(Boolean);
+      const areaTokens = areaNorm.split(/[^a-z0-9]+/).filter(Boolean);
+      const exactAreaMatch =
+        catNorm === areaNorm ||
+        (areaTokens.length === 1 && catTokens.includes(areaTokens[0])) ||
+        (areaTokens.length > 1 && ` ${catNorm} `.includes(` ${areaNorm} `));
+      if (!exactAreaMatch) continue;
+    }
+
+    if (qNorm) {
+      const hay = normalizeGalleryText(`${name} ${cat} d${xVar}/d${tVar} ${expr} ${paramsStr || ''}`);
+      if (!hay.includes(qNorm)) continue;
+    }
+
+    shown += 1;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gallery-card';
+    btn.setAttribute('data-area', cat);
+    btn.innerHTML = `<strong>${name}</strong><code>d${xVar}/d${tVar} = ${expr}</code><small>${cat}${paramsStr ? ` · ${paramsStr}` : ''}</small>`;
+    btn.addEventListener('click', () => {
+      els.odeInput.value = expr;
+      els.paramsInput.value = paramsStr;
+      els.indepVar.value = tVar;
+      els.depVar.value = xVar;
+      els.tMin.value = String(t0);
+      els.tMax.value = String(t1);
+      els.xMin.value = String(x0);
+      els.xMax.value = String(x1);
+      els.dialogGallery.close();
+      rebuildSliders();
+      recomputeAll(false);
+    });
+    els.galleryList.appendChild(btn);
+  }
+
+  if (shown === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'gallery-empty';
+    empty.textContent = 'Nenhum modelo encontrado para o filtro atual.';
+    els.galleryList.appendChild(empty);
+  }
+}
+
+function setupGalleryControls() {
+  const filterBtns = document.querySelectorAll('#gallery-filters .gallery-filter-btn');
+  const searchInput = document.getElementById('gallery-search');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      gallerySelectedArea = btn.getAttribute('data-area') || 'all';
+      filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      populateGallery();
+    });
+  });
+
+  searchInput?.addEventListener('input', (ev) => {
+    gallerySearchQuery = ev.target.value || '';
+    populateGallery();
+  });
+
+  els.btnGallery?.addEventListener('click', () => {
+    if (searchInput && !searchInput.value) {
+      populateGallery();
+    } else if (searchInput) {
+      searchInput.focus();
+    }
+  });
+}
+
+function setupFloatingPanels() {
+  document.querySelectorAll('[data-close-panel]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-close-panel');
+      const panel = document.getElementById(id);
+      if (panel) panel.hidden = true;
+    });
+  });
+
+  document.querySelectorAll('[data-drag-target]').forEach((header) => {
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    header.addEventListener('pointerdown', (ev) => {
+      if (ev.target.closest('button')) return;
+      const panel = document.getElementById(header.getAttribute('data-drag-target'));
+      if (!panel) return;
+      dragging = true;
+      const rect = panel.getBoundingClientRect();
+      offsetX = ev.clientX - rect.left;
+      offsetY = ev.clientY - rect.top;
+      panel.style.left = `${rect.left}px`;
+      panel.style.top = `${rect.top}px`;
+      panel.style.right = 'auto';
+      header.setPointerCapture(ev.pointerId);
+    });
+
+    header.addEventListener('pointermove', (ev) => {
+      if (!dragging) return;
+      const panel = document.getElementById(header.getAttribute('data-drag-target'));
+      const stageRect = els.canvas.getBoundingClientRect();
+      if (!panel || !stageRect.width) return;
+      const nextLeft = Math.max(6, Math.min(stageRect.width - panel.offsetWidth - 6, ev.clientX - stageRect.left - offsetX));
+      const nextTop = Math.max(6, Math.min(stageRect.height - panel.offsetHeight - 6, ev.clientY - stageRect.top - offsetY));
+      panel.style.left = `${nextLeft}px`;
+      panel.style.top = `${nextTop}px`;
+    });
+
+    header.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+  });
+}
+
+function init() {
+  for (const sel of els.localeSelects) {
+    if (!sel) continue;
+    for (const loc of SUPPORTED_LOCALES) {
+      const opt = document.createElement('option');
+      opt.value = loc.code;
+      opt.textContent = loc.label;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', () => applyLocale(sel.value));
+  }
+
+  applyLocale(i18n.locale);
+  populateGallery();
+  setupFloatingPanels();
+  rebuildSliders();
+
+  els.btnEnterApp.addEventListener('click', async () => {
+    els.lobbyView.hidden = true;
+    els.appView.hidden = false;
+    await recomputeAll(false);
+    requestAnimationFrame(() => renderCanvas());
+    setTimeout(() => renderCanvas(), 150);
+  });
+
+  els.btnBackLobby.addEventListener('click', () => {
+    els.appView.hidden = true;
+    els.lobbyView.hidden = false;
+  });
+
+  els.btnPlot.addEventListener('click', () => {
+    rebuildSliders();
+    recomputeAll(false);
+  });
+
+  els.btnGallery.addEventListener('click', () => els.dialogGallery.showModal());
+  document.getElementById('btn-open-guide')?.addEventListener('click', () => els.dialogGuide.showModal());
+  document.getElementById('btn-open-guide-lobby')?.addEventListener('click', () => els.dialogGuide.showModal());
+  document.getElementById('btn-open-about')?.addEventListener('click', () => els.dialogAbout.showModal());
+  document.getElementById('btn-open-about-lobby')?.addEventListener('click', () => els.dialogAbout.showModal());
+
+  document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dlg = document.getElementById(btn.getAttribute('data-close-dialog'));
+      if (dlg) dlg.close();
+    });
+  });
+
+  els.btnToggleSliders.addEventListener('click', () => {
+    rebuildSliders();
+    enableFloatingDrag(els.panelSliders);
+    els.panelSliders.hidden = !els.panelSliders.hidden;
+  });
+
+  els.panelSliders?.addEventListener('dblclick', (ev) => {
+    const input = ev.target?.closest('input[type="range"]');
+    if (!input) return;
+    const key = input.dataset.param || input.name || '';
+  });
+
+  els.btnToggleIsoclines.addEventListener('click', () => {
+    els.panelIsoclines.hidden = !els.panelIsoclines.hidden;
+  });
+
+  els.isoclineC.addEventListener('input', () => {
+    els.isoclineCVal.textContent = Number(els.isoclineC.value).toFixed(2);
+    if (els.chkShowIsocline.checked) updateFieldAndIsocline();
+  });
+
+  els.chkShowIsocline.addEventListener('change', () => updateFieldAndIsocline());
+  els.chkLockZero.addEventListener('change', () => {
+    if (els.chkLockZero.checked) {
+      els.isoclineC.value = '0';
+      els.isoclineCVal.textContent = '0.00';
+      els.isoclineC.disabled = true;
+      els.chkShowIsocline.checked = true;
+    } else {
+      els.isoclineC.disabled = false;
+    }
+    updateFieldAndIsocline();
+  });
+
+  els.btnEquilibria.addEventListener('click', async () => {
+    const cfg = getCurrentConfig();
+    const gen = pool.generationId;
+    try {
+      const res = await pool.runJob(
+        'equilibria',
+        {
+          ...cfg,
+          tRef: 0.5 * (cfg.bounds.tMin + cfg.bounds.tMax),
+          samples: 400,
+        },
+        { generationId: gen }
+      );
+      if (!res.stale && res.data) {
+        state.equilibria = res.data.roots || [];
+        els.statusBar.textContent = `Equilíbrios encontrados: ${state.equilibria.length} · v2.0 (2026)`;
+        renderCanvas();
+      }
+    } catch (err) {
+      els.statusBar.textContent = `Erro: ${err.message}`;
+    }
+  });
+
+  els.btnClearCurves.addEventListener('click', () => {
+    state.trajectories = [];
+    state.equilibria = [];
+    renderCanvas();
+  });
+
+  els.btnDismissHeavy.addEventListener('click', () => triggerHeavyLoadBanner(false));
+
+  els.canvas.addEventListener('click', (ev) => {
+    const rect = els.canvas.getBoundingClientRect();
+    const px = ev.clientX - rect.left;
+    const py = ev.clientY - rect.top;
+    const { bounds } = getCurrentConfig();
+    const [t0, x0] = canvasToWorld(px, py, bounds, rect.width, rect.height);
+    addTrajectory(t0, x0);
+  });
+
+  window.addEventListener('resize', () => renderCanvas());
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => {
+      if (!els.appView.hidden) renderCanvas();
+    });
+    ro.observe(els.canvas);
+  }
+
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    state.deferredInstallPrompt = ev;
+    for (const btn of els.installBtns) {
+      if (btn) btn.hidden = false;
+    }
+  });
+
+  for (const btn of els.installBtns) {
+    if (!btn) continue;
+    btn.addEventListener('click', async () => {
+      if (!state.deferredInstallPrompt) return;
+      state.deferredInstallPrompt.prompt();
+      await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      for (const b of els.installBtns) {
+        if (b) b.hidden = true;
+      }
+    });
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+init();
+
+// Controles adicionais da interface clássica do dfieldX
+(function setupClassicControls() {
+  const icT0 = document.getElementById('ic-t0');
+  const icX0 = document.getElementById('ic-x0');
+  const btnTraceIc = document.getElementById('btn-trace-ic');
+  const btnExportPng = document.getElementById('btn-export-png');
+  const btnExportSvg = document.getElementById('btn-export-svg');
+  const btnPhaseLine = document.getElementById('btn-phase-line');
+  const panelPhase = document.getElementById('panel-phase');
+  const cursorCoords = document.getElementById('cursor-coords');
+  const btnFontDec = document.getElementById('btn-font-dec');
+  const btnFontReset = document.getElementById('btn-font-reset');
+  const btnFontInc = document.getElementById('btn-font-inc');
+  const fontZoomLabel = document.getElementById('font-zoom-label');
+
+  let uiScale = 1.0;
+  const applyScale = () => {
+    document.documentElement.style.setProperty('--ui-scale', uiScale.toFixed(2));
+    if (fontZoomLabel) fontZoomLabel.textContent = `${Math.round(uiScale * 100)}%`;
+    renderCanvas();
+  };
+
+  btnFontDec?.addEventListener('click', () => {
+    uiScale = Math.max(0.8, uiScale - 0.1);
+    applyScale();
+  });
+  btnFontReset?.addEventListener('click', () => {
+    uiScale = 1.0;
+    applyScale();
+  });
+  btnFontInc?.addEventListener('click', () => {
+    uiScale = Math.min(1.4, uiScale + 0.1);
+    applyScale();
+  });
+
+
+  document.querySelectorAll('dialog [data-close-modal], dialog .btn-close-modal, dialog button[aria-label*="Fechar" i], dialog button[aria-label*="Close" i]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      const dlg = ev.currentTarget.closest('dialog');
+      if (dlg && typeof dlg.close === 'function') dlg.close();
+    });
+  });
+
+  // Coordenadas do cursor em tempo real
+  els.canvas?.addEventListener('mousemove', (ev) => {
+    if (!cursorCoords) return;
+    const rect = els.canvas.getBoundingClientRect();
+    const cfg = getCurrentConfig();
+    const [t, x] = canvasToWorld(ev.clientX - rect.left, ev.clientY - rect.top, cfg.bounds, rect.width, rect.height);
+    const iv = cfg.independentVar || 't';
+    const dv = cfg.dependentVar || 'x';
+    cursorCoords.textContent = `${iv}: ${t.toFixed(3)} | ${dv}: ${x.toFixed(3)}`;
+  });
+
+  els.canvas?.addEventListener('click', (ev) => {
+    const rect = els.canvas.getBoundingClientRect();
+    const cfg = getCurrentConfig();
+    const [t, x] = canvasToWorld(ev.clientX - rect.left, ev.clientY - rect.top, cfg.bounds, rect.width, rect.height);
+    if (icT0) icT0.value = t.toFixed(3);
+    if (icX0) icX0.value = x.toFixed(3);
+  });
+
+  // Traçar curva a partir da condição inicial (t0, x0)
+  btnTraceIc?.addEventListener('click', () => {
+    const t0 = Number(icT0?.value);
+    const x0 = Number(icX0?.value);
+    if (Number.isFinite(t0) && Number.isFinite(x0)) {
+      addTrajectory(t0, x0);
+    }
+  });
+
+  // Exportar PNG
+  btnExportPng?.addEventListener('click', () => {
+    if (!els.canvas) return;
+    const link = document.createElement('a');
+    link.download = 'dfieldX-campo.png';
+    link.href = els.canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  // Exportar SVG vetorial do campo e trajetórias
+  btnExportSvg?.addEventListener('click', () => {
+    const cfg = getCurrentConfig();
+    const { bounds } = cfg;
+    const W = 960;
+    const H = 640;
+    const mapX = (t) => ((t - bounds.tMin) / (bounds.tMax - bounds.tMin)) * W;
+    const mapY = (x) => H - ((x - bounds.xMin) / (bounds.xMax - bounds.xMin)) * H;
+
+    const lines = [];
+    const segs = state.fieldSegments;
+    for (let i = 0; i + 3 < segs.length; i += 4) {
+      lines.push(`<line x1="${mapX(segs[i]).toFixed(2)}" y1="${mapY(segs[i + 1]).toFixed(2)}" x2="${mapX(segs[i + 2]).toFixed(2)}" y2="${mapY(segs[i + 3]).toFixed(2)}" />`);
+    }
+
+    const curves = [];
+    for (let idx = 0; idx < state.trajectories.length; idx += 1) {
+      const tr = state.trajectories[idx];
+      const strokeColor = tr.color || TRAJECTORY_COLORS[idx % TRAJECTORY_COLORS.length];
+      const pts = [];
+      forEachOrderedTrajectoryPoint(tr, (tv, xv) => {
+        if (!Number.isFinite(tv) || !Number.isFinite(xv)) return;
+        pts.push(`${mapX(tv).toFixed(2)},${mapY(xv).toFixed(2)}`);
+      });
+      if (pts.length >= 2) {
+        curves.push(`<polyline fill="none" stroke="${strokeColor}" stroke-width="2" points="${pts.join(" ")}" />`);
+      }
+    }
+
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="100%" height="100%" fill="#1c1f24" />
+  <g stroke="#cbd5e1" stroke-opacity="0.75" stroke-width="1.3">${lines.join('')}</g>
+  <g>${curves.join('')}</g>
+</svg>`;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = 'dfieldX-campo.svg';
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // Painel x' vs x (Retrato de Fase 1D)
+  btnPhaseLine?.addEventListener('click', async () => {
+    if (!panelPhase) return;
+    panelPhase.hidden = !panelPhase.hidden;
+    if (panelPhase.hidden) return;
+    const phaseCanvas = document.getElementById('phase-canvas');
+    if (!phaseCanvas) return;
+    const ctx = phaseCanvas.getContext('2d');
+    const pw = phaseCanvas.width;
+    const ph = phaseCanvas.height;
+    ctx.fillStyle = '#181b20';
+    ctx.fillRect(0, 0, pw, ph);
+
+    try {
+      const mod = await import('./math-expr.js');
+      const cfg = getCurrentConfig();
+      const fn = mod.compileODEFunction(cfg.expression, {
+        independentVar: cfg.independentVar || 't',
+        dependentVar: cfg.dependentVar || 'x',
+        parameters: cfg.parameters || {},
+      });
+      const { xMin, xMax, tMin } = cfg.bounds;
+      const samples = 160;
+      const ys = [];
+      let yMin = Infinity;
+      let yMax = -Infinity;
+      for (let i = 0; i <= samples; i++) {
+        const xv = xMin + (i / samples) * (xMax - xMin);
+        const yv = fn(tMin, xv);
+        ys.push([xv, yv]);
+        if (Number.isFinite(yv)) {
+          if (yv < yMin) yMin = yv;
+          if (yv > yMax) yMax = yv;
+        }
+      }
+      if (!Number.isFinite(yMin) || yMin === yMax) {
+        yMin = -1;
+        yMax = 1;
+      }
+      const pad = (yMax - yMin) * 0.12;
+      yMin -= pad;
+      yMax += pad;
+
+      // Eixo f(x) = 0 em ciano
+      if (yMin <= 0 && yMax >= 0) {
+        const y0 = ph - ((0 - yMin) / (yMax - yMin)) * ph;
+        ctx.strokeStyle = '#00bcd4';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, y0);
+        ctx.lineTo(pw, y0);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      for (const [xv, yv] of ys) {
+        if (!Number.isFinite(yv)) {
+          started = false;
+          continue;
+        }
+        const px = ((xv - xMin) / (xMax - xMin)) * pw;
+        const py = ph - ((yv - yMin) / (yMax - yMin)) * ph;
+        if (!started) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+    } catch (e) {
+      ctx.fillStyle = '#f87171';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(String(e.message || e), 10, 24);
+    }
+  });
+})();
+
+
+// === Galeria v2.0: conexão garantida de filtros por área e busca rápida ===
+
+(function setupCanvasPanZoom() {
+  function wire() {
+    const canvas = document.getElementById('field-canvas');
+    if (!canvas || canvas.dataset.panZoomBound === '1') return;
+    canvas.dataset.panZoomBound = '1';
+
+    let isPanning = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let startBounds = null;
+    let wheelTimer = null;
+
+    const getBounds = () => ({
+      tMin: Number(document.getElementById('t-min')?.value ?? -2),
+      tMax: Number(document.getElementById('t-max')?.value ?? 4),
+      xMin: Number(document.getElementById('x-min')?.value ?? -2),
+      xMax: Number(document.getElementById('x-max')?.value ?? 4),
+    });
+
+    const setBounds = (b) => {
+      const elTMin = document.getElementById('t-min');
+      const elTMax = document.getElementById('t-max');
+      const elXMin = document.getElementById('x-min');
+      const elXMax = document.getElementById('x-max');
+      if (elTMin) elTMin.value = b.tMin.toFixed(4).replace(/\.?0+$/, '');
+      if (elTMax) elTMax.value = b.tMax.toFixed(4).replace(/\.?0+$/, '');
+      if (elXMin) elXMin.value = b.xMin.toFixed(4).replace(/\.?0+$/, '');
+      if (elXMax) elXMax.value = b.xMax.toFixed(4).replace(/\.?0+$/, '');
+    };
+
+    const scheduleRecompute = () => {
+      if (wheelTimer) clearTimeout(wheelTimer);
+      requestAnimationFrame(() => {
+        if (typeof renderCanvas === 'function') renderCanvas();
+      });
+      wheelTimer = setTimeout(() => {
+        if (typeof updateFieldAndIsocline === 'function') {
+          updateFieldAndIsocline();
+        }
+      }, 120);
+    };
+
+    // ZOOM com a roda do mouse centrado no cursor
+    canvas.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const b = getBounds();
+      const rx = (ev.clientX - rect.left) / rect.width;
+      const ry = (ev.clientY - rect.top) / rect.height;
+
+      const tCursor = b.tMin + rx * (b.tMax - b.tMin);
+      const xCursor = b.xMax - ry * (b.xMax - b.xMin);
+
+      const zoomFactor = ev.deltaY < 0 ? 0.85 : 1 / 0.85;
+      const newTSpan = (b.tMax - b.tMin) * zoomFactor;
+      const newXSpan = (b.xMax - b.xMin) * zoomFactor;
+
+      if (!Number.isFinite(newTSpan) || !Number.isFinite(newXSpan)) return;
+      if (newTSpan < 1e-4 || newXSpan < 1e-4 || newTSpan > 1e5 || newXSpan > 1e5) return;
+
+      setBounds({
+        tMin: tCursor - rx * newTSpan,
+        tMax: tCursor + (1 - rx) * newTSpan,
+        xMin: xCursor - (1 - ry) * newXSpan,
+        xMax: xCursor + ry * newXSpan,
+      });
+
+      scheduleRecompute(false);
+    }, { passive: false });
+
+    // PAN ao arrastar (distingue clique simples de arraste)
+    canvas.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.button !== 1) return;
+      isPanning = true;
+      moved = false;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      startBounds = getBounds();
+      canvas.setPointerCapture?.(ev.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      if (!isPanning || !startBounds) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true;
+      canvas.style.cursor = 'grabbing';
+
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const dt = (dx / rect.width) * (startBounds.tMax - startBounds.tMin);
+      const dxWorld = (dy / rect.height) * (startBounds.xMax - startBounds.xMin);
+
+      setBounds({
+        tMin: startBounds.tMin - dt,
+        tMax: startBounds.tMax - dt,
+        xMin: startBounds.xMin + dxWorld,
+        xMax: startBounds.xMax + dxWorld,
+      });
+
+      scheduleRecompute(false);
+    });
+
+    const endPan = (ev) => {
+      if (!isPanning) return;
+      isPanning = false;
+      canvas.style.cursor = '';
+      try { canvas.releasePointerCapture?.(ev.pointerId); } catch {}
+      if (moved) {
+        // Evita disparar o clique de traçar trajetória logo após arrastar
+        const swallowClick = (clickEv) => {
+          clickEv.stopImmediatePropagation();
+          clickEv.preventDefault();
+        };
+        canvas.addEventListener('click', swallowClick, { capture: true, once: true });
+        setTimeout(() => canvas.removeEventListener('click', swallowClick, { capture: true }), 80);
+        scheduleRecompute(false);
+      }
+      startBounds = null;
+    };
+
+    canvas.addEventListener('pointerup', endPan);
+    canvas.addEventListener('pointercancel', endPan);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire, { once: true });
+  } else {
+    wire();
+  }
+})()

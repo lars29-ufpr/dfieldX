@@ -1,0 +1,3281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#25282e" />
+  <meta name="description" content="dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D (DMAT-UFPR)." />
+  <title>dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192x192.png" />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+<style>
+  .guide-scroll-body { max-height: 75vh; overflow-y: auto; line-height: 1.65; }
+  .guide-scroll-body h1 { font-size: 1.35rem; margin-top: 0.25rem; }
+  .guide-scroll-body h2 { font-size: 1.1rem; margin-top: 1.25rem; }
+  .guide-scroll-body h3 { font-size: 1rem; margin-top: 0.9rem; }
+  .guide-scroll-body .math-block { margin: 0.75rem 0; text-align: center; overflow-x: auto; }
+</style>
+</head>
+<body>
+  <!-- Aviso de rotação restrito a dispositivos móveis touch em retrato -->
+  <div id="rotate-notice" class="rotate-notice" aria-hidden="true">
+    <span>↻ Gire o dispositivo para paisagem para ampliar o campo de direções.</span>
+  </div>
+
+  <!-- Apresentação inicial / Lobby (2.0 (2026)) -->
+  <section id="lobby-view" class="lobby-view">
+    <header class="lobby-topbar">
+      <span class="version-badge" data-i18n="app.version">2.0 (2026)</span>
+      <div class="lobby-actions-top">
+        <label class="sr-only" for="locale-select">Idioma</label>
+        <select id="locale-select" class="locale-select" aria-label="Idioma"></select>
+        <button id="btn-install-pwa" type="button" class="btn btn-neutral" hidden data-i18n="lobby.install">
+          Instalar App (Offline)
+        </button>
+      </div>
+    </header>
+
+    <main class="lobby-card">
+      <p class="dept-line" data-i18n="app.dept">Departamento de Matemática (DMAT) — UFPR</p>
+      <h1 class="app-title">dfieldX <span class="title-ver">v2.0</span></h1>
+      <p class="author-line" data-i18n="app.author">Luiz Antonio Ribeiro de Santana</p>
+      <p class="tribute-line" data-i18n="about.tribute_chiaccio">
+        Em homenagem ao Prof. Ary Orozimbo Chiaccio, mestre e inspiração desde os meus tempos de Unicamp.
+      </p>
+      <p class="tribute-sub" data-i18n="about.tribute_polking">
+        Inspirado na tradição pedagógica de John Polking para exploração visual de campos de direções e equações diferenciais.
+      </p>
+
+      <div class="lobby-cta-row">
+        <button id="btn-enter-app" type="button" class="btn btn-green" data-i18n="lobby.enter">
+          Abrir Campo de Direções
+        </button>
+        <button id="btn-open-guide-lobby" type="button" class="btn btn-purple" data-i18n="lobby.guide">
+          Guia Didático
+        </button>
+        <button id="btn-open-about-lobby" type="button" class="btn btn-neutral" data-i18n="lobby.about">
+          Visão Geral e Recursos
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- Ambiente principal clássico do dfieldX -->
+  <div id="app-view" class="app-view" hidden>
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btn-back-lobby" type="button" class="df-logo-btn" title="Voltar ao Lobby">D</button>
+        <span class="brand-compact"><span data-i18n="app.title">dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</span> <small>2.0 (2026)</small></span>
+      </div>
+      <div class="header-right">
+        <select id="locale-select-app" class="locale-select locale-select-sm" aria-label="Idioma"></select>
+        <button id="btn-install-pwa-app" type="button" class="btn btn-neutral btn-xs" hidden data-i18n="lobby.install">
+          Instalar PWA
+        </button>
+      </div>
+    </header>
+
+    <div class="app-main-split">
+      <!-- Painel lateral esquerdo clássico (cinza-ardósia #25282e) -->
+      <aside class="sidebar-classic">
+        <div class="sb-section">
+          <div class="sb-section-title" data-i18n="classic.sec_ode">EDO ESCALAR 1D</div>
+          <div class="sb-grid-2">
+            <div class="sb-field">
+              <label for="indep-var" data-i18n="classic.indep">Independente:</label>
+              <input id="indep-var" type="text" value="t" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="sb-field">
+              <label for="dep-var" data-i18n="classic.dep">Dependente:</label>
+              <input id="dep-var" type="text" value="x" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+
+          <div class="sb-field">
+            <label for="ode-input" data-i18n="toolbar.ode">dx/dt = f(t, x):</label>
+            <input id="ode-input" type="text" value="a*x - t" autocomplete="off" spellcheck="false" />
+          </div>
+
+          <div class="sb-field">
+            <label for="params-input" data-i18n="toolbar.params">Parâmetros (ex: a=1.0, b=2.0):</label>
+            <div class="sb-inline-action">
+              <input id="params-input" type="text" value="a=1.0" autocomplete="off" spellcheck="false" />
+              <button id="btn-toggle-sliders" type="button" class="btn btn-neutral" data-i18n="toolbar.sliders">Sliders</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="sb-section-title" data-i18n="toolbar.bounds">LIMITES DO DOMÍNIO</div>
+          <div class="sb-bounds-grid">
+            <label class="sb-bound-item">
+              <span data-i18n="classic.t_min">t mín:</span>
+              <input id="t-min" type="number" step="any" value="-2.0" />
+            </label>
+            <label class="sb-bound-item">
+              <span data-i18n="classic.t_max">t máx:</span>
+              <input id="t-max" type="number" step="any" value="4.0" />
+            </label>
+            <label class="sb-bound-item">
+              <span data-i18n="classic.x_min">x mín:</span>
+              <input id="x-min" type="number" step="any" value="-2.0" />
+            </label>
+            <label class="sb-bound-item">
+              <span data-i18n="classic.x_max">x máx:</span>
+              <input id="x-max" type="number" step="any" value="4.0" />
+            </label>
+          </div>
+        </div>
+
+        <div class="sb-actions-stack">
+          <div class="sb-grid-2">
+            <button id="btn-gallery" type="button" class="btn btn-purple" data-i18n="toolbar.gallery">Galeria de Modelos</button>
+            <button id="btn-open-guide" type="button" class="btn btn-purple" data-i18n="lobby.guide">Guia Didático</button>
+          </div>
+
+          <button id="btn-toggle-isoclines" type="button" class="btn btn-blue btn-full" data-i18n="toolbar.isoclines">Isóclinas</button>
+
+          <div class="sb-grid-2">
+            <button id="btn-equilibria" type="button" class="btn btn-blue" data-i18n="toolbar.equilibria">Equilíbrios</button>
+            <button id="btn-phase-line" type="button" class="btn btn-blue" data-i18n="toolbar.phase1d">x' vs x</button>
+          </div>
+
+          <button id="btn-plot" type="button" class="btn btn-green btn-full" data-i18n="toolbar.plot">Atualizar Campo</button>
+        </div>
+
+        <div class="sb-section sb-ic-section">
+          <div class="sb-section-title" data-i18n="classic.ic_title">CONDIÇÃO INICIAL (t0, x0)</div>
+          <div class="sb-ic-rows">
+            <label class="sb-ic-item">
+              <span>t₀:</span>
+              <input id="ic-t0" type="number" step="any" value="0.0" />
+            </label>
+            <label class="sb-ic-item">
+              <span>x₀:</span>
+              <input id="ic-x0" type="number" step="any" value="1.0" />
+            </label>
+          </div>
+
+          <button id="btn-trace-ic" type="button" class="btn btn-green btn-full" data-i18n="classic.trace">Traçar</button>
+          <button id="btn-clear-curves" type="button" class="btn btn-neutral btn-full" data-i18n="toolbar.clear_curves">Limpar Trajetórias</button>
+
+          <div class="sb-grid-2">
+            <button id="btn-export-png" type="button" class="btn btn-neutral" data-i18n="classic.export_png">Exportar PNG</button>
+            <button id="btn-export-svg" type="button" class="btn btn-neutral" data-i18n="classic.export_svg">Exportar SVG</button>
+          </div>
+
+          <button id="btn-bg-mode" type="button" class="btn btn-neutral btn-full" title="Alternar fundo da tela e exportação (PNG/SVG)">Fundo: Preto</button>
+</div>
+      </aside>
+
+      <!-- Área do gráfico -->
+      <main class="workspace">
+        <!-- Aviso de carga numérica pesada -->
+        <div id="heavy-load-banner" class="heavy-load-banner" role="status" hidden>
+          <div class="heavy-load-content">
+            <strong id="heavy-load-title" data-i18n="heavy_load.title">Modelo exige alto esforço numérico no navegador</strong>
+            <p id="heavy-load-msg" data-i18n="heavy_load.msg">
+              Este modelo ou janela apresentou muitos passos, rejeições ou redução extrema de passo no navegador. Para cálculos mais pesados sem limites de aba, use o launcher local em Python (desktop/dfieldx-local.py).
+            </p>
+          </div>
+          <button id="btn-dismiss-heavy" type="button" class="btn btn-neutral btn-xs" data-i18n="heavy_load.dismiss">
+            Continuar no navegador
+          </button>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="field-canvas"></canvas>
+
+          <!-- Painel flutuante: Sliders de parâmetros -->
+          <aside id="panel-sliders" class="floating-panel panel-sliders" hidden>
+            <div class="panel-header" data-drag-target="panel-sliders">
+              <span data-i18n="toolbar.sliders">Sliders</span>
+              <button type="button" class="panel-close" data-close-panel="panel-sliders" aria-label="Fechar">×</button>
+            </div>
+            <div id="sliders-body" class="panel-body"></div>
+          </aside>
+
+          <!-- Painel flutuante: Isóclinas -->
+          <aside id="panel-isoclines" class="floating-panel panel-isoclines" hidden>
+            <div class="panel-header" data-drag-target="panel-isoclines">
+              <span data-i18n="toolbar.isoclines">Isóclinas</span>
+              <button type="button" class="panel-close" data-close-panel="panel-isoclines" aria-label="Fechar">×</button>
+            </div>
+            <div class="panel-body">
+              <label class="inline-check">
+                <input id="chk-show-isocline" type="checkbox" />
+                <span>Exibir isóclina f(t, x) = c</span>
+              </label>
+              <label class="inline-check">
+                <input id="chk-lock-zero" type="checkbox" />
+                <span>Travar isóclina zero (c = 0)</span>
+              </label>
+              <div class="slider-row">
+                <label for="isocline-c">Inclinação c: <strong id="isocline-c-val">0.00</strong></label>
+                <input id="isocline-c" type="range" min="-10" max="10" step="0.1" value="0" />
+              </div>
+            </div>
+          </aside>
+
+          <!-- Painel flutuante: Linha de fase x' vs x -->
+          <aside id="panel-phase" class="floating-panel panel-phase" hidden>
+            <div class="panel-header" data-drag-target="panel-phase">
+              <span>Retrato de Fase 1D: x' vs x</span>
+              <button type="button" class="panel-close" data-close-panel="panel-phase" aria-label="Fechar">×</button>
+            </div>
+            <div class="panel-body">
+              <canvas id="phase-canvas" width="320" height="190"></canvas>
+              <p class="phase-hint">Avaliado em t = tₘᵢₙ para equações autônomas ou corte instantâneo.</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <!-- Barra de status inferior clássica -->
+    <footer class="classic-footer">
+      <div id="status-bar" class="status-text">Campo de direções atualizado com sucesso.</div>
+      <div class="footer-right">
+        <div class="font-controls" role="group" aria-label="Tamanho da interface">
+          <button id="btn-font-dec" type="button" class="font-btn" title="Diminuir fonte">A-</button>
+          <button id="btn-font-reset" type="button" class="font-btn" title="Fonte padrão">A</button>
+          <button id="btn-font-inc" type="button" class="font-btn" title="Aumentar fonte">A+</button>
+          <span id="font-zoom-label" class="zoom-label">100%</span>
+        </div>
+        <div id="cursor-coords" class="cursor-coords">t: 0.000 | x: 0.000</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal confortável: Guia Didático -->
+  <dialog id="dialog-guide" class="modal-dialog modal-wide">
+    <div class="modal-header">
+      <h3>Guia Didático do dfieldX</h3>
+      <button type="button" class="btn btn-neutral btn-xs" data-close-dialog="dialog-guide" data-i18n="btn.close">Fechar</button>
+    </div>
+    <div class="modal-body guide-scroll-body">
+<h1>Guia Didático de Modelos Diferenciais de 1ª Ordem</h1>
+  <div class="subtitle">Direction Field Analyzer (dfieldX) — Versão 1.1</div>
+  <div class="intro">
+    Este guia reúne o catálogo canónico completo de equações diferenciais ordinárias de primeira ordem no plano \((t, x)\) implementadas no <b>dfieldX</b>. Cada modelo conta com formulação analítica, interpretação física/biológica, roteiro de experimentação no campo de direções e referências conceituais clássicas.
+  </div>
+
+  <hr>
+
+  <h2>I. Crescimento Populacional & Biomatemática</h2>
+
+  <h3>1. Modelo Malthusiano (Crescimento Exponencial)</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <p>Descreve a reprodução per capita ilimitada sem restrições de espaço ou recursos alimentares:</p>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 0.5\) (taxa intrínseca de crescimento malthusiano).</li>
+    <li><b>Equilíbrio:</b> \(x = 0\) (repulsor se \(r > 0\)).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe que as inclinações dependem exclusivamente de \(x\) (equação autónoma) e crescem linearmente conforme a altura no plano vertical.</li>
+    <li>Lance soluções com \(x_0 > 0\) e comprove o crescimento exponencial irrestrito \(x(t) = x_0 e^{rt}\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Malthus, T. R. (1798). <em>An Essay on the Principle of Population</em>. J. Johnson, London.</li>
+  </ul>
+
+  <h3>2. Modelo Logístico de Verhulst</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <p>Introduz a competição intraespecífica e a capacidade de suporte ambiental finito \(K\):</p>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\).</li>
+    <li><b>Equilíbrios:</b> \(x = 0\) (instável), \(x = K = 10.0\) (atrator assintótico global para \(x > 0\)).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Note a isóclina horizontal de inclinação nula em \(x = 10.0\).</li>
+    <li>Clique em condições iniciais \(0 < x_0 < 10\) e veja a curva sigmoide clássica com ponto de inflexão em \(x = K/2 = 5.0\).</li>
+  </ol>
+  <h4>Referências Conceituais</h4>
+  <ul class="ref-list">
+    <li>Verhulst, P. F. (1838). <em>Notice sur la loi que la population poursuit dans son accroissement</em>. Corr. Math. et Phys., 10, 113-121.</li>
+    <li>Murray, J. D. (2002). <em>Mathematical Biology: I. An Introduction</em> (3rd ed.). Springer.</li>
+  </ul>
+
+  <h3>3. Modelo Logístico com Colheita Constante</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\), \(h = 2.0\) (taxa de remoção constante).</li>
+    <li><b>Bifurcação:</b> O esforço máximo sustentável é \(h_c = rK/4 = 2.5\). Para \(h < h_c\), surgem dois equilíbrios.</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Experimente alterar \(h = 2.0\) para \(h = 2.6\) (sobrepesca). Observe o desaparecimento dos pontos de equilíbrio e a extinção inevitável para qualquer condição inicial.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Clark, C. W. (1990). <em>Mathematical Bioeconomics: The Optimal Management of Renewable Resources</em>. Wiley.</li>
+  </ul>
+
+  <h3>4. Modelo Logístico com Colheita Proporcional ao Esforço</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - E x = x \left[ (r - E) - \frac{r}{K} x \right] \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\), \(E = 0.3\) (esforço de captura).</li>
+    <li><b>Novo Equilíbrio Sustentável:</b> \(x^* = K (1 - E/r) = 7.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Verifique que o aumento contínuo de \(E\) reduz a biomassa de equilíbrio suavemente, sofrendo bifurcação transcítica quando \(E = r\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>5. Modelo Logístico com Colheita Sazonal Periódica</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h_0 [1 + \sin(\omega t)] \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\), \(h_0 = 1.5\), \(\omega = 1.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe as isóclinas não-estacionárias ondulantes no plano \((t, x)\).</li>
+    <li>Lance soluções e identifique o ciclo limite atrator de período \(T = 2\pi/\omega\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Kot, M. (2001). <em>Elements of Mathematical Ecology</em>. Cambridge University Press.</li>
+  </ul>
+
+  <h3>6. Modelo Populacional com Efeito Allee Crítico</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(\frac{x}{A} - 1\right)\left(1 - \frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 0.5\), \(A = 2.0\) (limiar crítico), \(K = 10.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Lance soluções em \(x_0 = 1.9\) e \(x_0 = 2.1\) e visualize a separatriz em \(x = 2.0\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Allee, W. C. (1938). <em>The Social Life of Animals</em>. W. W. Norton & Co.</li>
+  </ul>
+
+  <h3>7. Dinâmica de Crescimento Tumoral de Gompertz</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = -r x \ln\left(\frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 0.4\), \(K = 8.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Compare com a logística: o modelo de Gompertz desacelera suavemente conforme \(x \to K\), capturando a desaceleração na proliferação de células neoplásicas.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Gompertz, B. (1825). <em>On the Nature of the Function Expressive of the Law of Human Mortality</em>. Phil. Trans. R. Soc., 115, 513-585.</li>
+  </ul>
+
+  <h3>8. Equação Alométrica de Von Bertalanffy</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <p>Modela o ganho de massa via assimilação superficial versus consumo metabólico volúmico:</p>
+  <div class="math-block">\[ \frac{dx}{dt} = a x^{2/3} - b x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(a = 1.2\), \(b = 0.4\). Tamanho assintótico máximo: \(x_\infty = (a/b)^3 = 27.0\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Von Bertalanffy, L. (1957). <em>Quantitative Laws in Metabolism and Growth</em>. Q. Rev. Biol., 32(3), 217-231.</li>
+  </ul>
+
+  <hr>
+
+  <h2>II. Física, Termodinâmica & Mecânica</h2>
+
+  <h3>9. Lei de Resfriamento de Newton (Meio Isotérmico)</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dT}{dt} = -k (T - T_a) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(k = 0.3\), \(T_a = 20.0\) (temperatura ambiente).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Todas as soluções colapsam exponencialmente para a reta assintótica horizontal \(T = 20.0\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Newton, I. (1701). <em>Scala graduum Caloris</em>. Phil. Trans., 22, 824-829.</li>
+  </ul>
+
+  <h3>10. Resfriamento com Temperatura Ambiente Oscilante</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+    \[ \frac{dT}{dt} = -k \left\{ T - \left[ T_0 + A \sin(\omega t) \right] \right\} \]
+  <ul>
+    <li><b>Parâmetros:</b> \(k = 0.4\), \(T_0 = 20.0\), \(A = 8.0\), \(\omega = 0.5\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe o atraso de fase térmico e a atenuação na amplitude de oscilação do corpo.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Boyce, W. E., & DiPrima, R. C. (2012). <em>Elementary Differential Equations</em>. Wiley.</li>
+  </ul>
+
+  <h3>11. Queda Livre com Arrasto Linear de Stokes</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dv}{dt} = g - \gamma v \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(g = 9.8\), \(\gamma = 0.5\). Velocidade terminal: \(v_t = g/\gamma = 19.6\text{ m/s}\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Stokes, G. G. (1851). <em>On the Effect of the Internal Friction of Fluids on the Motion of Pendulums</em>. Trans. Camb. Phil. Soc., 9, 8-106.</li>
+  </ul>
+
+  <h3>12. Queda com Arrasto Aerodinâmico Quadrático</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dv}{dt} = g - k v^2 \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(g = 9.8\), \(k = 0.05\). Velocidade terminal: \(v_t = \sqrt{g/k} = 14.0\text{ m/s}\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Lance órbitas partindo do repouso (\(v_0 = 0\)) e em velocidades altas (\(v_0 = 30\)) para visualizar o atrator assintótico.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Symon, K. R. (1971). <em>Mechanics</em> (3rd ed.). Addison-Wesley.</li>
+  </ul>
+
+  <h3>13. Drenagem Torricelliana de Reservatório</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dh}{dt} = -c \sqrt{h} \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(c = 0.4\). A altura atinge zero exatamente em tempo finito \(t_{\text{fim}} = 2\sqrt{h_0}/c\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Torricelli, E. (1644). <em>De motu gravium naturaliter descendentium</em>. Florença.</li>
+  </ul>
+
+  <h3>14. Circuito Elétrico RL / RC com Excitação Senoidal</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} + a x = V_0 \cos(\omega t) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(a = 1.0\), \(V_0 = 5.0\), \(\omega = 2.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe a transição do regime transiente para o regime senoidal forçado permanente.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Nilsson, J. W., & Riedel, S. A. (2014). <em>Electric Circuits</em> (10th ed.). Pearson.</li>
+  </ul>
+
+  <h3>15. Cadeia de Decaimento Radioativo de Bateman</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(\lambda_1 = 0.5\), \(N_0 = 100.0\), \(\lambda_2 = 0.2\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Bateman, H. (1910). <em>The Solution of a System of Differential Equations Occurring in the Theory of Radioactive Transformations</em>. Proc. Camb. Phil. Soc., 15, 423-427.</li>
+  </ul>
+
+  <hr>
+
+  <h2>III. Química & Cinética de Reações</h2>
+
+  <h3>16. Reação Química Reversível de 1ª Ordem</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = k_1 (A_0 - x) - k_2 x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(k_1 = 0.6\), \(k_2 = 0.3\), \(A_0 = 10.0\). Ponto de equilíbrio dinâmico: \(x^* = \frac{k_1 A_0}{k_1 + k_2} = 6.67\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Atkins, P., & de Paula, J. (2014). <em>Physical Chemistry</em> (10th ed.). Oxford University Press.</li>
+  </ul>
+
+  <h3>17. Reação Autocatalítica Isotérmica</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = k x (A_0 - x) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(k = 0.1\), \(A_0 = 10.0\). O produto formado atua como catalisador da sua própria reação.</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Epstein, I. R., & Pojman, J. A. (1998). <em>An Introduction to Nonlinear Chemical Dynamics</em>. Oxford University Press.</li>
+  </ul>
+
+  <h3>18. Tanque de Mistura com Diluição Contínua de Soluto</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = c_{in} q - \frac{q}{V} x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(c_{in} = 2.0\text{ g/L}\), \(q = 5.0\text{ L/min}\), \(V = 50.0\text{ L}\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Zill, D. G. (2017). <em>A First Course in Differential Equations with Modeling Applications</em>. Cengage.</li>
+  </ul>
+
+  <hr>
+
+  <h2>IV. Geometria, Singularidades & Bifurcações</h2>
+
+  <h3>19. Equação Linear com Isóclinas Oblíquas e Assíntotas</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = t - x \]</div>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>A isóclina \(x' = 0\) é a reta \(x = t\).</li>
+    <li>A reta \(x(t) = t - 1\) constitui uma assíntota global para a qual convergem todas as soluções.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Simmons, G. F. (2016). <em>Differential Equations with Applications and Historical Notes</em>. CRC Press.</li>
+  </ul>
+
+  <h3>20. Equação de Riccati com Transição de Regime</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = x^2 - t \]</div>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>A curva de inclinação nula é a parábola \(t = x^2\).</li>
+    <li>Explore o divisor de águas entre trajetórias com explosão em tempo finito e as que convergem suavemente para \(-\sqrt{t}\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Polyanin, A. D., & Zaitsev, V. F. (2003). <em>Handbook of Exact Solutions for Ordinary Differential Equations</em>. CRC Press.</li>
+  </ul>
+
+  <h3>21. Forma Normal da Bifurcação Sela-Nó</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = \mu - x^2 \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> Experimente \(\mu = 1.0\), \(\mu = 0\) e \(\mu = -1.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Com \(\mu > 0\), surgem equilíbrios em \(x = \pm \sqrt{\mu}\). Em \(\mu = 0\) ocorre a fusão sela-nó, e em \(\mu < 0\) os equilíbrios aniquilam-se.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>22. Equação com Explosão em Tempo Finito (*Blow-up*)</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = 1 + x^2 \]</div>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>A solução geral é \(x(t) = \tan(t + c)\).</li>
+    <li>Note as assíntotas verticais periódicas onde a órbita atinge o infinito em tempo finito.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Hirsch, M. W., Smale, S., & Devaney, R. L. (2012). <em>Differential Equations, Dynamical Systems, and an Introduction to Chaos</em>. Academic Press.</li>
+  </ul>
+    </div>
+</dialog>
+
+  <!-- Modal confortável: Visão Geral e Recursos -->
+  <dialog id="dialog-about" class="modal-dialog">
+    <div class="modal-header">
+      <h2 data-i18n="about.title">Visão Geral — dfieldX v2.0</h2>
+      <button type="button" class="btn btn-neutral btn-xs" data-close-dialog="dialog-about" data-i18n="btn.close">Fechar</button>
+    </div>
+    <div class="modal-body">
+      <p><strong>dfieldX v2.0</strong> reúne <strong>22 modelos clássicos</strong> de EDOs de 1ª ordem (<code>dx/dt = f(t, x)</code>), integrados com método adaptativo <strong>Dormand-Prince 5(4)</strong> em 11 idiomas.</p>
+
+      <h4>Áreas dos Modelos</h4>
+      <ul>
+        <li><strong>Biomatemática (8):</strong> Malthus, Verhulst, Colheita (Constante, por Esforço e Sazonal), Allee, Gompertz e Von Bertalanffy.</li>
+        <li><strong>Física (7):</strong> Newton (Resfriamento e Oscilante), Arrasto (Stokes e Quadrático), Torricelli, Circuito RL/RC e Cadeia de Bateman.</li>
+        <li><strong>Química (3):</strong> Reação Reversível, Autocatalítica e Tanque CSTR.</li>
+        <li><strong>Matemática & Dinâmica (4):</strong> Linear (<code>t - x</code>), Riccati (<code>x^2 - t</code>), Sela-Nó (<code>r + x^2</code>, bifurcações) e Blow-up (<code>1 + x^2</code>).</li>
+      </ul>
+
+      <h4>Controles e Análise</h4>
+      <ul>
+        <li><strong>Trajetórias:</strong> clique com o <strong>botão esquerdo</strong> no campo ou informe <code>(t0, x0)</code> e clique em <strong>Traçar</strong>.</li>
+        <li><strong>Navegação:</strong> arraste com o <strong>botão direito</strong> para mover a janela e use a <strong>roda do mouse</strong> para zoom centrado no cursor.</li>
+        <li><strong>Dinâmica e qualitativa:</strong> use <strong>Sliders</strong> em tempo real, <strong>Isóclinas</strong>, <strong>Equilíbrios</strong> e <strong>x' vs x</strong>.</li>
+      </ul>
+
+      <h4>Desempenho</h4>
+      <ul>
+        <li><strong>DP5(4) adaptativo:</strong> ajusta o passo automaticamente e registra a condição de parada de cada ramo.</li>
+        <li><strong>Carga numérica:</strong> em expressões pesadas no navegador, o app sugere execução local via launcher Python.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- Modal: Galeria de 22 Modelos -->
+  <dialog id="dialog-gallery" class="modal-dialog modal-wide">
+    <div class="modal-header">
+      <h2 data-i18n="toolbar.gallery">Galeria de Modelos</h2>
+      <button type="button" class="btn btn-neutral btn-xs" data-close-dialog="dialog-gallery" data-i18n="btn.close">Fechar</button>
+    </div>
+    <div id="gallery-toolbar" class="gallery-toolbar">
+      <div id="gallery-filters" class="gallery-filters" role="group" aria-label="Filtrar por área">
+        <button type="button" class="btn btn-xs gallery-filter-btn is-active" data-area="all">Todos</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Biomatemática">Biomatemática</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Física">Física</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Química">Química</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Matemática">Matemática</button>
+      </div>
+      <div class="gallery-filters" role="group" aria-label="Modelos do usuário">
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Meus Modelos">Meus Modelos</button>
+        <input id="user-model-name" type="text" class="gallery-search" style="max-width:150px;padding:4px 8px;font-size:12px" placeholder="Nome do modelo..." aria-label="Nome do modelo" /><button id="btn-save-user-model" type="button" class="btn btn-xs btn-green">+ Salvar Atual</button><button id="btn-export-user-models" type="button" class="btn btn-xs btn-neutral" title="Exportar Meus Modelos em JSON">Exportar JSON</button><button id="btn-import-user-models" type="button" class="btn btn-xs btn-neutral" title="Importar modelos de arquivo JSON">Importar JSON</button><input id="file-import-user-models" type="file" accept=".json,application/json" style="display:none" />
+      </div>
+      <input
+        id="gallery-search"
+        type="search"
+        class="gallery-search"
+        placeholder="Buscar modelo, equação ou parâmetro..."
+        aria-label="Buscar modelo, equação ou parâmetro"
+      />
+    </div>
+    <div id="gallery-list" class="modal-body gallery-grid"></div>
+  </dialog>
+
+  
+  <script>
+    (function () {
+      function showError(msg) {
+        const sb = document.getElementById('status-bar');
+        if (sb) sb.textContent = 'Erro: ' + msg;
+        console.error('[dfieldX]', msg);
+      }
+      window.addEventListener('error', (ev) => {
+        showError(ev.message || (ev.error && ev.error.message) || 'Erro de script');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        const r = ev.reason;
+        showError((r && r.message) || String(r) || 'Promessa rejeitada');
+      });
+      function bindEnterBtn() {
+        const btn = document.getElementById('btn-enter-app');
+        const lobby = document.getElementById('lobby-view');
+        const appv = document.getElementById('app-view');
+        if (!btn || !lobby || !appv || btn.dataset.directEnterBound === '1') return;
+        btn.dataset.directEnterBound = '1';
+        btn.addEventListener('click', () => {
+          lobby.hidden = true;
+          appv.hidden = false;
+          const plotBtn = document.getElementById('btn-plot');
+          if (plotBtn) {
+            setTimeout(() => plotBtn.click(), 30);
+          }
+        });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindEnterBtn, { once: true });
+      } else {
+        bindEnterBtn();
+      }
+    })();
+  </script>
+
+  <script type="module" src="./js/app.js"></script>
+<!-- --- guide-templates-start --- -->
+<div id="guide-i18n-templates" hidden>
+<template id="guide-tpl-pt" data-guide-title="Guia Didático do dfieldX">
+<h1>Guia Didático de Modelos Diferenciais de 1ª Ordem</h1>
+  <div class="subtitle">Direction Field Analyzer (dfieldX) — Versão 1.1</div>
+  <div class="intro">
+    Este guia reúne o catálogo canónico completo de equações diferenciais ordinárias de primeira ordem no plano \((t, x)\) implementadas no <b>dfieldX</b>. Cada modelo conta com formulação analítica, interpretação física/biológica, roteiro de experimentação no campo de direções e referências conceituais clássicas.
+  </div>
+
+  <hr>
+
+  <h2>I. Crescimento Populacional & Biomatemática</h2>
+
+  <h3>1. Modelo Malthusiano (Crescimento Exponencial)</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <p>Descreve a reprodução per capita ilimitada sem restrições de espaço ou recursos alimentares:</p>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 0.5\) (taxa intrínseca de crescimento malthusiano).</li>
+    <li><b>Equilíbrio:</b> \(x = 0\) (repulsor se \(r > 0\)).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe que as inclinações dependem exclusivamente de \(x\) (equação autónoma) e crescem linearmente conforme a altura no plano vertical.</li>
+    <li>Lance soluções com \(x_0 > 0\) e comprove o crescimento exponencial irrestrito \(x(t) = x_0 e^{rt}\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Malthus, T. R. (1798). <em>An Essay on the Principle of Population</em>. J. Johnson, London.</li>
+  </ul>
+
+  <h3>2. Modelo Logístico de Verhulst</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <p>Introduz a competição intraespecífica e a capacidade de suporte ambiental finito \(K\):</p>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\).</li>
+    <li><b>Equilíbrios:</b> \(x = 0\) (instável), \(x = K = 10.0\) (atrator assintótico global para \(x > 0\)).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Note a isóclina horizontal de inclinação nula em \(x = 10.0\).</li>
+    <li>Clique em condições iniciais \(0 < x_0 < 10\) e veja a curva sigmoide clássica com ponto de inflexão em \(x = K/2 = 5.0\).</li>
+  </ol>
+  <h4>Referências Conceituais</h4>
+  <ul class="ref-list">
+    <li>Verhulst, P. F. (1838). <em>Notice sur la loi que la population poursuit dans son accroissement</em>. Corr. Math. et Phys., 10, 113-121.</li>
+    <li>Murray, J. D. (2002). <em>Mathematical Biology: I. An Introduction</em> (3rd ed.). Springer.</li>
+  </ul>
+
+  <h3>3. Modelo Logístico com Colheita Constante</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\), \(h = 2.0\) (taxa de remoção constante).</li>
+    <li><b>Bifurcação:</b> O esforço máximo sustentável é \(h_c = rK/4 = 2.5\). Para \(h < h_c\), surgem dois equilíbrios.</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Experimente alterar \(h = 2.0\) para \(h = 2.6\) (sobrepesca). Observe o desaparecimento dos pontos de equilíbrio e a extinção inevitável para qualquer condição inicial.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Clark, C. W. (1990). <em>Mathematical Bioeconomics: The Optimal Management of Renewable Resources</em>. Wiley.</li>
+  </ul>
+
+  <h3>4. Modelo Logístico com Colheita Proporcional ao Esforço</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - E x = x \left[ (r - E) - \frac{r}{K} x \right] \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\), \(E = 0.3\) (esforço de captura).</li>
+    <li><b>Novo Equilíbrio Sustentável:</b> \(x^* = K (1 - E/r) = 7.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Verifique que o aumento contínuo de \(E\) reduz a biomassa de equilíbrio suavemente, sofrendo bifurcação transcítica quando \(E = r\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>5. Modelo Logístico com Colheita Sazonal Periódica</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h_0 [1 + \sin(\omega t)] \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 1.0\), \(K = 10.0\), \(h_0 = 1.5\), \(\omega = 1.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe as isóclinas não-estacionárias ondulantes no plano \((t, x)\).</li>
+    <li>Lance soluções e identifique o ciclo limite atrator de período \(T = 2\pi/\omega\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Kot, M. (2001). <em>Elements of Mathematical Ecology</em>. Cambridge University Press.</li>
+  </ul>
+
+  <h3>6. Modelo Populacional com Efeito Allee Crítico</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(\frac{x}{A} - 1\right)\left(1 - \frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 0.5\), \(A = 2.0\) (limiar crítico), \(K = 10.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Lance soluções em \(x_0 = 1.9\) e \(x_0 = 2.1\) e visualize a separatriz em \(x = 2.0\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Allee, W. C. (1938). <em>The Social Life of Animals</em>. W. W. Norton & Co.</li>
+  </ul>
+
+  <h3>7. Dinâmica de Crescimento Tumoral de Gompertz</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = -r x \ln\left(\frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(r = 0.4\), \(K = 8.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Compare com a logística: o modelo de Gompertz desacelera suavemente conforme \(x \to K\), capturando a desaceleração na proliferação de células neoplásicas.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Gompertz, B. (1825). <em>On the Nature of the Function Expressive of the Law of Human Mortality</em>. Phil. Trans. R. Soc., 115, 513-585.</li>
+  </ul>
+
+  <h3>8. Equação Alométrica de Von Bertalanffy</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <p>Modela o ganho de massa via assimilação superficial versus consumo metabólico volúmico:</p>
+  <div class="math-block">\[ \frac{dx}{dt} = a x^{2/3} - b x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(a = 1.2\), \(b = 0.4\). Tamanho assintótico máximo: \(x_\infty = (a/b)^3 = 27.0\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Von Bertalanffy, L. (1957). <em>Quantitative Laws in Metabolism and Growth</em>. Q. Rev. Biol., 32(3), 217-231.</li>
+  </ul>
+
+  <hr>
+
+  <h2>II. Física, Termodinâmica & Mecânica</h2>
+
+  <h3>9. Lei de Resfriamento de Newton (Meio Isotérmico)</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dT}{dt} = -k (T - T_a) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(k = 0.3\), \(T_a = 20.0\) (temperatura ambiente).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Todas as soluções colapsam exponencialmente para a reta assintótica horizontal \(T = 20.0\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Newton, I. (1701). <em>Scala graduum Caloris</em>. Phil. Trans., 22, 824-829.</li>
+  </ul>
+
+  <h3>10. Resfriamento com Temperatura Ambiente Oscilante</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+    \[ \frac{dT}{dt} = -k \left\{ T - \left[ T_0 + A \sin(\omega t) \right] \right\} \]
+  <ul>
+    <li><b>Parâmetros:</b> \(k = 0.4\), \(T_0 = 20.0\), \(A = 8.0\), \(\omega = 0.5\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe o atraso de fase térmico e a atenuação na amplitude de oscilação do corpo.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Boyce, W. E., & DiPrima, R. C. (2012). <em>Elementary Differential Equations</em>. Wiley.</li>
+  </ul>
+
+  <h3>11. Queda Livre com Arrasto Linear de Stokes</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dv}{dt} = g - \gamma v \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(g = 9.8\), \(\gamma = 0.5\). Velocidade terminal: \(v_t = g/\gamma = 19.6\text{ m/s}\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Stokes, G. G. (1851). <em>On the Effect of the Internal Friction of Fluids on the Motion of Pendulums</em>. Trans. Camb. Phil. Soc., 9, 8-106.</li>
+  </ul>
+
+  <h3>12. Queda com Arrasto Aerodinâmico Quadrático</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dv}{dt} = g - k v^2 \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(g = 9.8\), \(k = 0.05\). Velocidade terminal: \(v_t = \sqrt{g/k} = 14.0\text{ m/s}\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Lance órbitas partindo do repouso (\(v_0 = 0\)) e em velocidades altas (\(v_0 = 30\)) para visualizar o atrator assintótico.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Symon, K. R. (1971). <em>Mechanics</em> (3rd ed.). Addison-Wesley.</li>
+  </ul>
+
+  <h3>13. Drenagem Torricelliana de Reservatório</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dh}{dt} = -c \sqrt{h} \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(c = 0.4\). A altura atinge zero exatamente em tempo finito \(t_{\text{fim}} = 2\sqrt{h_0}/c\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Torricelli, E. (1644). <em>De motu gravium naturaliter descendentium</em>. Florença.</li>
+  </ul>
+
+  <h3>14. Circuito Elétrico RL / RC com Excitação Senoidal</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} + a x = V_0 \cos(\omega t) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(a = 1.0\), \(V_0 = 5.0\), \(\omega = 2.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Observe a transição do regime transiente para o regime senoidal forçado permanente.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Nilsson, J. W., & Riedel, S. A. (2014). <em>Electric Circuits</em> (10th ed.). Pearson.</li>
+  </ul>
+
+  <h3>15. Cadeia de Decaimento Radioativo de Bateman</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(\lambda_1 = 0.5\), \(N_0 = 100.0\), \(\lambda_2 = 0.2\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Bateman, H. (1910). <em>The Solution of a System of Differential Equations Occurring in the Theory of Radioactive Transformations</em>. Proc. Camb. Phil. Soc., 15, 423-427.</li>
+  </ul>
+
+  <hr>
+
+  <h2>III. Química & Cinética de Reações</h2>
+
+  <h3>16. Reação Química Reversível de 1ª Ordem</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = k_1 (A_0 - x) - k_2 x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(k_1 = 0.6\), \(k_2 = 0.3\), \(A_0 = 10.0\). Ponto de equilíbrio dinâmico: \(x^* = \frac{k_1 A_0}{k_1 + k_2} = 6.67\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Atkins, P., & de Paula, J. (2014). <em>Physical Chemistry</em> (10th ed.). Oxford University Press.</li>
+  </ul>
+
+  <h3>17. Reação Autocatalítica Isotérmica</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = k x (A_0 - x) \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(k = 0.1\), \(A_0 = 10.0\). O produto formado atua como catalisador da sua própria reação.</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Epstein, I. R., & Pojman, J. A. (1998). <em>An Introduction to Nonlinear Chemical Dynamics</em>. Oxford University Press.</li>
+  </ul>
+
+  <h3>18. Tanque de Mistura com Diluição Contínua de Soluto</h3>
+  <h4>Formulação Matemática e Parâmetros</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = c_{in} q - \frac{q}{V} x \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> \(c_{in} = 2.0\text{ g/L}\), \(q = 5.0\text{ L/min}\), \(V = 50.0\text{ L}\).</li>
+  </ul>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Zill, D. G. (2017). <em>A First Course in Differential Equations with Modeling Applications</em>. Cengage.</li>
+  </ul>
+
+  <hr>
+
+  <h2>IV. Geometria, Singularidades & Bifurcações</h2>
+
+  <h3>19. Equação Linear com Isóclinas Oblíquas e Assíntotas</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = t - x \]</div>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>A isóclina \(x' = 0\) é a reta \(x = t\).</li>
+    <li>A reta \(x(t) = t - 1\) constitui uma assíntota global para a qual convergem todas as soluções.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Simmons, G. F. (2016). <em>Differential Equations with Applications and Historical Notes</em>. CRC Press.</li>
+  </ul>
+
+  <h3>20. Equação de Riccati com Transição de Regime</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = x^2 - t \]</div>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>A curva de inclinação nula é a parábola \(t = x^2\).</li>
+    <li>Explore o divisor de águas entre trajetórias com explosão em tempo finito e as que convergem suavemente para \(-\sqrt{t}\).</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Polyanin, A. D., & Zaitsev, V. F. (2003). <em>Handbook of Exact Solutions for Ordinary Differential Equations</em>. CRC Press.</li>
+  </ul>
+
+  <h3>21. Forma Normal da Bifurcação Sela-Nó</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = \mu - x^2 \]</div>
+  <ul>
+    <li><b>Parâmetros:</b> Experimente \(\mu = 1.0\), \(\mu = 0\) e \(\mu = -1.0\).</li>
+  </ul>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>Com \(\mu > 0\), surgem equilíbrios em \(x = \pm \sqrt{\mu}\). Em \(\mu = 0\) ocorre a fusão sela-nó, e em \(\mu < 0\) os equilíbrios aniquilam-se.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>22. Equação com Explosão em Tempo Finito (*Blow-up*)</h3>
+  <h4>Formulação Matemática</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = 1 + x^2 \]</div>
+  <h4>Roteiro Prático de Exploração</h4>
+  <ol>
+    <li>A solução geral é \(x(t) = \tan(t + c)\).</li>
+    <li>Note as assíntotas verticais periódicas onde a órbita atinge o infinito em tempo finito.</li>
+  </ol>
+  <h4>Referência Conceitual</h4>
+  <ul class="ref-list">
+    <li>Hirsch, M. W., Smale, S., & Devaney, R. L. (2012). <em>Differential Equations, Dynamical Systems, and an Introduction to Chaos</em>. Academic Press.</li>
+  </ul>
+</template>
+<template id="guide-tpl-en" data-guide-title="dfieldX Didactic Guide">
+<h1>First-Order Differential Models Tutorial Guide</h1>
+  <div class="subtitle">Direction Field Analyzer (dfieldX) — Version 1.1</div>
+  <p class="intro">
+    This guide gathers the complete canonical catalog of first-order ordinary differential equations in the plane $(t, x)$ implemented in <strong>dfieldX</strong>. Each model provides analytical formulation, physical/biological interpretation, numerical exploration guidelines on the direction field, and classic conceptual references.
+  </p>
+
+  <h2>I. Population Dynamics & Biomathematics</h2>
+
+  <h3>1. Malthusian Model (Exponential Growth)</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Describes unrestricted per capita reproduction without spatial or food limitations:</p>
+  $$\frac{dx}{dt} = rx$$
+  <ul>
+    <li><strong>Parameters:</strong> $r = 0.5$ (intrinsic Malthusian growth rate).</li>
+    <li><strong>Equilibrium:</strong> $x = 0$ (repulsor if $r > 0$).</li>
+  </ul>
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Notice slopes depend strictly on $x$ (autonomous equation) and increase linearly with vertical height.</li>
+    <li>Launch solutions with $x_0 > 0$ to verify unrestricted exponential growth $x(t) = x_0 e^{rt}$.</li>
+  </ol>
+
+  <h3>2. Verhulst Logistic Model</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Incorporates environmental carrying capacity $K$ with density-dependent self-limitation:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)$$
+  <ul>
+    <li><strong>Parameters:</strong> $r = 0.8$, $K = 5.0$.</li>
+    <li><strong>Equilibria:</strong> $x = 0$ (unstable/repulsor), $x = K$ (asymptotically stable attractor).</li>
+  </ul>
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Launch initial conditions above and below $K$. Notice solutions smoothly converge toward $x = K$.</li>
+    <li>Observe the inflection point on the phase plot when $x = K/2$, where growth rate peaks.</li>
+  </ol>
+
+  <h3>3. Logistic Model with Constant Harvesting</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Models logistic growth subjected to constant extraction quota $h$:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h$$
+  <ul>
+    <li><strong>Critical Threshold:</strong> Saddle-node bifurcation occurs at $h_c = \frac{rK}{4}$.</li>
+  </ul>
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Set $h < h_c$: two equilibria exist (stable node and unstable threshold).</li>
+    <li>Increase $h > h_c$ using Parameter Sliders to witness extinction collapse across all initial states.</li>
+  </ol>
+
+  <h3>4. Logistic Model with Proportional Effort Harvesting</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Harvesting rate proportional to current population density ($E x$):</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - Ex$$
+  <ul>
+    <li><strong>Effective Growth:</strong> $\frac{dx}{dt} = (r - E)x\left(1 - \frac{x}{K(1 - E/r)}\right)$.</li>
+  </ul>
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Compare the stability transition when effort $E$ exceeds intrinsic rate $r$ (transcritical bifurcation).</li>
+  </ol>
+
+  <h3>5. Logistic Model with Periodic Seasonal Harvesting</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Non-autonomous ODE representing cyclical open/closed fishing or hunting seasons:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h_0\left(1 + A\sin(\omega t)\right)$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Notice direction field slopes now vary along time $t$, illustrating a non-autonomous regime.</li>
+    <li>Inspect entrainment and periodic limit solutions around carrying capacity.</li>
+  </ol>
+
+  <h3>6. Population Model with Critical Allee Effect</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Features an undercrowding survival threshold $a$ below which populations go extinct:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)\left(\frac{x}{a} - 1\right)$$
+  <ul>
+    <li><strong>Equilibria:</strong> $x = 0$ (stable extinction), $x = a$ (unstable threshold), $x = K$ (stable capacity).</li>
+  </ul>
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Release trajectories starting slightly above and slightly below $x = a$ to demonstrate bi-stability.</li>
+  </ol>
+
+  <h3>7. Gompertz Tumor Growth Dynamics</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Classic model in oncology where relative growth decay follows an exponential logarithmic law:</p>
+  $$\frac{dx}{dt} = -a x \ln(b x)$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Examine asymptotic saturation at tumor carrying capacity $x^* = 1/b$.</li>
+  </ol>
+
+  <h3>8. Von Bertalanffy Allometric Growth Equation</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Models organism body mass evolution balancing anabolism (surface area) and catabolism (volume):</p>
+  $$\frac{dx}{dt} = a x^{2/3} - b x$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Trace trajectories approaching the stable adult biological size $x^* = (a/b)^3$.</li>
+  </ol>
+
+  <h2>II. Physics, Thermodynamics &amp; Mechanics</h2>
+
+  <h3>9. Newton's Law of Cooling (Isothermal Medium)</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Heat exchange rate directly proportional to temperature discrepancy with ambient $T_{amb}$:</p>
+  $$\frac{dT}{dt} = -k(T - T_{amb})$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Observe the stable horizontal asymptote at $T = T_{amb}$.</li>
+  </ol>
+
+  <h3>10. Cooling with Oscillating Ambient Temperature</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Accounts for day/night circadian temperature variations:</p>
+  $$\frac{dT}{dt} = -k(T - (T_0 + A\sin(\omega t)))$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Notice thermal lag (phase shift) and attenuation of amplitude in interior temperature response.</li>
+  </ol>
+
+  <h3>11. Free Fall with Stokes Linear Drag</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Governs laminar low-speed fluid damping on falling bodies:</p>
+  $$\frac{dv}{dt} = g - \frac{k}{m}v$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Observe global monotonic convergence toward terminal velocity $v_{term} = mg/k$.</li>
+  </ol>
+
+  <h3>12. Free Fall with Quadratic Aerodynamic Drag</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Turbulent Newtonian drag regime for macroscopic projectiles:</p>
+  $$\frac{dv}{dt} = g - \gamma v^2$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Verify asymptotic approach to terminal velocity $v_{term} = \sqrt{g/\gamma}$.</li>
+  </ol>
+
+  <h3>13. Torricellian Tank Drainage</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Efflux speed from sharp-edged orifice under gravity:</p>
+  $$\frac{dh}{dt} = -c\sqrt{h}$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Observe non-Lipschitz behavior at $h = 0$, leading to finite-time complete tank drainage.</li>
+  </ol>
+
+  <h3>14. RL / RC Electric Circuit with Sinusoidal Excitation</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Linear time-varying response of reactive electronic networks:</p>
+  $$\frac{dI}{dt} + \frac{R}{L}I = \frac{V_0}{L}\cos(\omega t)$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Notice how transient state decays exponentially, settling into sinusoidal forced response.</li>
+  </ol>
+
+  <h3>15. Bateman Radioactive Decay Chain</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Intermediate nuclide daughter kinetics with concurrent generation and disintegration:</p>
+  $$\frac{dx_2}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x_2$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Identify the peak secular/transient equilibrium moment of maximum daughter radioactivity.</li>
+  </ol>
+
+  <h2>III. Chemistry &amp; Reaction Kinetics</h2>
+
+  <h3>16. First-Order Reversible Chemical Reaction</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Dynamic forward/backward equilibrium between chemical species $A \rightleftharpoons B$:</p>
+  $$\frac{dx}{dt} = k_f (A_0 - x) - k_r x$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Verify convergence toward chemical equilibrium concentration $x^* = \frac{k_f A_0}{k_f + k_r}$.</li>
+  </ol>
+
+  <h3>17. Isothermal Autocatalytic Reaction</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Kinetics where product molecule catalyzes its own synthesis:</p>
+  $$\frac{dx}{dt} = k x (C_0 - x)$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Notice characteristic sigmoidal progression from initial seed to total reagent transformation.</li>
+  </ol>
+
+  <h3>18. Continuous Stirred Tank Dilution (CSTR)</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Solute conservation in stirred volume with inflow and outflow streams:</p>
+  $$\frac{dC}{dt} = \frac{q}{V}(C_{in} - C)$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Observe exponential wash-out or enrichment approaching steady state $C = C_{in}$.</li>
+  </ol>
+
+  <h2>IV. Geometry, Singularities &amp; Bifurcations</h2>
+
+  <h3>19. Linear Equation with Oblique Isoclines and Asymptotes</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Canonical non-autonomous benchmark equation:</p>
+  $$\frac{dx}{dt} = t - x$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Activate Isoclines tool ($c = 0$): observe line $x = t$ dividing positive/negative slopes.</li>
+    <li>Identify invariant slant asymptote $x(t) = t - 1$.</li>
+  </ol>
+
+  <h3>20. Riccati Equation with Regime Transition</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Nonlinear quadratic differential equation with variable coefficients:</p>
+  $$\frac{dx}{dt} = x^2 - t$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Examine the parabolic zero-isocline $t = x^2$ and boundary separating bounded and blow-up solutions.</li>
+  </ol>
+
+  <h3>21. Normal Form of Saddle-Node Bifurcation</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Fundamental topological mechanism creating/destroying pairs of equilibria:</p>
+  $$\frac{dx}{dt} = r + x^2$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Slide parameter $r$: for $r < 0$ there are two equilibria; for $r = 0$ they merge; for $r > 0$ flow is unobstructed.</li>
+  </ol>
+
+  <h3>22. Finite-Time Explosion Equation (Blow-up)</h3>
+  <div class="tag">MATHEMATICAL FORMULATION &amp; PARAMETERS</div>
+  <p>Super-linear growth demonstrating breakdown of global existence theorem:</p>
+  $$\frac{dx}{dt} = 1 + x^2$$
+  <div class="tag">PRACTICAL EXPLORATION GUIDELINES</div>
+  <ol>
+    <li>Verify analytical solution $x(t) = \tan(t + C)$, experiencing vertical asymptotes at $t \to \pi/2$.</li>
+  </ol>
+</template>
+<template id="guide-tpl-es" data-guide-title="Guía Tutorial de dfieldX">
+<h1>Guía Tutorial de Modelos Diferenciales</h1>
+  <div class="subtitle">Direction Field Analyzer (dfieldX) — Versión 1.1</div>
+  <p class="intro">
+    Esta guía reúne el catálogo canónico completo de ecuaciones diferenciales ordinarias de primer orden en el plano $(t, x)$ implementadas en <strong>dfieldX</strong>. Cada modelo proporciona su formulación analítica, interpretación física/biológica, pautas de exploración numérica en el campo de direcciones y referencias conceptuales clásicas.
+  </p>
+
+  <h2>I. Dinámica de Poblaciones y Biomatemáticas</h2>
+
+  <h3>1. Modelo Malthusiano (Crecimiento Exponencial)</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Describe la reproducción per cápita sin restricciones espaciales o alimentarias:</p>
+  $$\frac{dx}{dt} = rx$$
+  <ul>
+    <li><strong>Parámetros:</strong> $r = 0.5$ (tasa de crecimiento intrínseca malthusiana).</li>
+    <li><strong>Equilibrio:</strong> $x = 0$ (repulsor si $r > 0$).</li>
+  </ul>
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Note que las pendientes dependen estrictamente de $x$ (ecuación autónoma) y aumentan linealmente con la altura vertical.</li>
+    <li>Inicie soluciones con $x_0 > 0$ para verificar el crecimiento exponencial irrestricto $x(t) = x_0 e^{rt}$.</li>
+  </ol>
+
+  <h3>2. Modelo Logístico de Verhulst</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Incorpora la capacidad de carga ambiental $K$ con autolimitación dependiente de la densidad:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)$$
+  <ul>
+    <li><strong>Parámetros:</strong> $r = 0.8$, $K = 5.0$.</li>
+    <li><strong>Equilibrios:</strong> $x = 0$ (inestable/repulsor), $x = K$ (atractor asintóticamente estable).</li>
+  </ul>
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Inicie condiciones iniciales por encima y por debajo de $K$. Note cómo las soluciones convergen suavemente hacia $x = K$.</li>
+    <li>Observe el punto de inflexión en el diagrama de fase cuando $x = K/2$, donde la tasa de crecimiento alcanza su máximo.</li>
+  </ol>
+
+  <h3>3. Modelo Logístico con Cosecha Constante</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Modela el crecimiento logístico sometido a una cuota de extracción constante $h$:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h$$
+  <ul>
+    <li><strong>Umbral Crítico:</strong> Ocurre una bifurcación silla-nodo en $h_c = \frac{rK}{4}$.</li>
+  </ul>
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Configure $h < h_c$: existen dos equilibrios (nodo estable y umbral inestable).</li>
+    <li>Aumente $h > h_c$ usando los Deslizadores de Parámetros para presenciar el colapso hacia la extinción en todos los estados iniciales.</li>
+  </ol>
+
+  <h3>4. Modelo Logístico con Cosecha Proporcional al Esfuerzo</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Tasa de cosecha proporcional a la densidad poblacional actual ($E x$):</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - Ex$$
+  <ul>
+    <li><strong>Crecimiento Efectivo:</strong> $\frac{dx}{dt} = (r - E)x\left(1 - \frac{x}{K(1 - E/r)}\right)$.</li>
+  </ul>
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Compare la transición de estabilidad cuando el esfuerzo $E$ supera la tasa intrínseca $r$ (bifurcación transcrítica).</li>
+  </ol>
+
+  <h3>5. Modelo Logístico con Cosecha Estacional Periódica</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>EDO no autónoma que representa temporadas de pesca o caza cíclicas:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h_0\left(1 + A\sin(\omega t)\right)$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Note que las pendientes del campo de direcciones ahora varían a lo largo del tiempo $t$, ilustrando un régimen no autónomo.</li>
+    <li>Inspeccione el arrastre (entrainment) y las soluciones límite periódicas alrededor de la capacidad de carga.</li>
+  </ol>
+
+  <h3>6. Modelo Poblacional con Efecto Allee Crítico</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Presenta un umbral de supervivencia por baja densidad $a$, por debajo del cual la población se extingue:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)\left(\frac{x}{a} - 1\right)$$
+  <ul>
+    <li><strong>Equilibrios:</strong> $x = 0$ (extinción estable), $x = a$ (umbral inestable), $x = K$ (capacidad estable).</li>
+  </ul>
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Libere trayectorias comenzando ligeramente por encima y por debajo de $x = a$ para demostrar la bi-estabilidad.</li>
+  </ol>
+
+  <h3>7. Dinámica de Crecimiento Tumoral de Gompertz</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Modelo clásico en oncología donde el decaimiento del crecimiento relativo sigue una ley logarítmica exponencial:</p>
+  $$\frac{dx}{dt} = -a x \ln(b x)$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Examine la saturación asintótica en la capacidad de carga tumoral $x^* = 1/b$.</li>
+  </ol>
+
+  <h3>8. Ecuación de Crecimiento Alométrico de Von Bertalanffy</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Modela la evolución de la masa corporal de un organismo equilibrando el anabolismo (área superficial) y catabolismo (volumen):</p>
+  $$\frac{dx}{dt} = a x^{2/3} - b x$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Trace trayectorias acercándose al tamaño biológico adulto estable $x^* = (a/b)^3$.</li>
+  </ol>
+
+  <h2>II. Física, Termodinámica y Mecánica</h2>
+
+  <h3>9. Ley de Enfriamiento de Newton (Medio Isotérmico)</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Tasa de intercambio de calor directamente proporcional a la diferencia de temperatura con el ambiente $T_{amb}$:</p>
+  $$\frac{dT}{dt} = -k(T - T_{amb})$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Observe la asíntota horizontal estable en $T = T_{amb}$.</li>
+  </ol>
+
+  <h3>10. Enfriamiento con Temperatura Ambiental Oscilante</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Contempla las variaciones de temperatura circadianas (día/noche):</p>
+  $$\frac{dT}{dt} = -k(T - (T_0 + A\sin(\omega t)))$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Note el desfase térmico y la atenuación de amplitud en la respuesta de la temperatura interior.</li>
+  </ol>
+
+  <h3>11. Caída Libre con Fricción Lineal de Stokes</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Rige el amortiguamiento de fluidos a baja velocidad (flujo laminar) sobre cuerpos en caída:</p>
+  $$\frac{dv}{dt} = g - \frac{k}{m}v$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Observe la convergencia monotónica global hacia la velocidad terminal $v_{term} = mg/k$.</li>
+  </ol>
+
+  <h3>12. Caída Libre con Fricción Aerodinámica Cuadrática</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Régimen de fricción turbulenta newtoniana para proyectiles macroscópicos:</p>
+  $$\frac{dv}{dt} = g - \gamma v^2$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Verifique el acercamiento asintótico a la velocidad terminal $v_{term} = \sqrt{g/\gamma}$.</li>
+  </ol>
+
+  <h3>13. Drenaje de Tanque de Torricelli</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Velocidad de salida desde un orificio de borde afilado bajo la gravedad:</p>
+  $$\frac{dh}{dt} = -c\sqrt{h}$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Observe el comportamiento no-Lipschitz en $h = 0$, que conduce al vaciado completo del tanque en tiempo finito.</li>
+  </ol>
+
+  <h3>14. Circuito Eléctrico RL / RC con Excitación Sinusoidal</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Respuesta lineal variable en el tiempo de redes electrónicas reactivas:</p>
+  $$\frac{dI}{dt} + \frac{R}{L}I = \frac{V_0}{L}\cos(\omega t)$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Note cómo el estado transitorio decae exponencialmente, estabilizándose en una respuesta forzada sinusoidal.</li>
+  </ol>
+
+  <h3>15. Cadena de Desintegración Radiactiva de Bateman</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Cinética del nucleido hijo intermedio con generación y desintegración concurrentes:</p>
+  $$\frac{dx_2}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x_2$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Identifique el momento de equilibrio secular/transitorio pico de máxima radiactividad del nucleido hijo.</li>
+  </ol>
+
+  <h2>III. Química y Cinética de Reacciones</h2>
+
+  <h3>16. Reacción Química Reversible de Primer Orden</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Equilibrio dinámico directo/inverso entre especies químicas $A \rightleftharpoons B$:</p>
+  $$\frac{dx}{dt} = k_f (A_0 - x) - k_r x$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Verifique la convergencia hacia la concentración de equilibrio químico $x^* = \frac{k_f A_0}{k_f + k_r}$.</li>
+  </ol>
+
+  <h3>17. Reacción Autocatalítica Isotérmica</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Cinética donde la molécula producto cataliza su propia síntesis:</p>
+  $$\frac{dx}{dt} = k x (C_0 - x)$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Note la característica progresión sigmoidea desde la semilla inicial hasta la transformación total del reactivo.</li>
+  </ol>
+
+  <h3>18. Dilución de Tanque Agitado Continuo (CSTR)</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Conservación de solutos en un volumen agitado con flujos de entrada y salida:</p>
+  $$\frac{dC}{dt} = \frac{q}{V}(C_{in} - C)$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Observe el lavado exponencial o enriquecimiento acercándose al estado estacionario $C = C_{in}$.</li>
+  </ol>
+
+  <h2>IV. Geometría, Singularidades y Bifurcaciones</h2>
+
+  <h3>19. Ecuación Lineal con Isoclinas Oblicuas y Asíntotas</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Ecuación no autónoma de referencia canónica:</p>
+  $$\frac{dx}{dt} = t - x$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Active la herramienta de Isoclinas ($c = 0$): observe la línea $x = t$ dividiendo pendientes positivas/negativas.</li>
+    <li>Identifique la asíntota oblicua invariante $x(t) = t - 1$.</li>
+  </ol>
+
+  <h3>20. Ecuación de Riccati con Transición de Régimen</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Ecuación diferencial cuadrática no lineal con coeficientes variables:</p>
+  $$\frac{dx}{dt} = x^2 - t$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Examine la isoclina cero parabólica $t = x^2$ y el límite que separa las soluciones acotadas de las explosivas (blow-up).</li>
+  </ol>
+
+  <h3>21. Forma Normal de Bifurcación Silla-Nodo</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Mecanismo topológico fundamental que crea/destruye pares de equilibrios:</p>
+  $$\frac{dx}{dt} = r + x^2$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Deslice el parámetro $r$: para $r < 0$ hay dos equilibrios; para $r = 0$ se fusionan; para $r > 0$ el flujo no tiene obstáculos.</li>
+  </ol>
+
+  <h3>22. Ecuación de Explosión en Tiempo Finito (Blow-up)</h3>
+  <div class="tag">FORMULACIÓN MATEMÁTICA Y PARÁMETROS</div>
+  <p>Crecimiento superlineal que demuestra la ruptura del teorema de existencia global:</p>
+  $$\frac{dx}{dt} = 1 + x^2$$
+  <div class="tag">PAUTAS DE EXPLORACIÓN PRÁCTICA</div>
+  <ol>
+    <li>Verifique la solución analítica $x(t) = \tan(t + C)$, experimentando asíntotas verticales cuando $t \to \pi/2$.</li>
+  </ol>
+</template>
+<template id="guide-tpl-fr" data-guide-title="Guide Didactique dfieldX">
+<h1>Guide Tutoriel des Modèles Différentiels du Premier Ordre</h1>
+  <div class="subtitle">Analyseur de Champs de Directions (dfieldX) — Version 1.1</div>
+  <p class="intro">
+    Ce guide rassemble le catalogue canonique complet des équations différentielles ordinaires du premier ordre dans le plan $(t, x)$ implémentées dans <strong>dfieldX</strong>. Chaque modèle fournit une formulation analytique, une interprétation physique/biologique, des directives d'exploration numérique sur le champ de directions et des références conceptuelles classiques.
+  </p>
+
+  <h2>I. Dynamique des Populations &amp; Biomathématiques</h2>
+
+  <h3>1. Modèle Malthusien (Croissance Exponentielle)</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Décrit une reproduction par habitant sans restriction spatiale ou alimentaire :</p>
+  $$\frac{dx}{dt} = rx$$
+  <ul>
+    <li><strong>Paramètres :</strong> $r = 0.5$ (taux de croissance malthusien intrinsèque).</li>
+    <li><strong>Équilibre :</strong> $x = 0$ (répulseur si $r > 0$).</li>
+  </ul>
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Remarquez que les pentes dépendent strictement de $x$ (équation autonome) et augmentent linéairement avec la hauteur verticale.</li>
+    <li>Lancez des solutions avec $x_0 > 0$ pour vérifier la croissance exponentielle non restreinte $x(t) = x_0 e^{rt}$.</li>
+  </ol>
+
+  <h3>2. Modèle Logistique de Verhulst</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Incorpore la capacité de charge environnementale $K$ avec une auto-limitation dépendante de la densité :</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)$$
+  <ul>
+    <li><strong>Paramètres :</strong> $r = 0.8$, $K = 5.0$.</li>
+    <li><strong>Équilibres :</strong> $x = 0$ (instable/répulseur), $x = K$ (attracteur asymptotiquement stable).</li>
+  </ul>
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Lancez des conditions initiales au-dessus et en dessous de $K$. Remarquez que les solutions convergent doucement vers $x = K$.</li>
+    <li>Observez le point d'inflexion sur le portrait de phase lorsque $x = K/2$, où le taux de croissance culmine.</li>
+  </ol>
+
+  <h3>3. Modèle Logistique avec Prélèvement Constant</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Modélise une croissance logistique soumise à un quota d'extraction constant $h$ :</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h$$
+  <ul>
+    <li><strong>Seuil Critique :</strong> Une bifurcation nœud-col se produit à $h_c = \frac{rK}{4}$.</li>
+  </ul>
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Définissez $h < h_c$ : deux équilibres existent (nœud stable et seuil instable).</li>
+    <li>Augmentez $h > h_c$ en utilisant les Curseurs de Paramètres pour observer l'effondrement vers l'extinction pour tous les états initiaux.</li>
+  </ol>
+
+  <h3>4. Modèle Logistique avec Prélèvement Proportionnel à l'Effort</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Taux de prélèvement proportionnel à la densité de population actuelle ($E x$) :</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - Ex$$
+  <ul>
+    <li><strong>Croissance Effective :</strong> $\frac{dx}{dt} = (r - E)x\left(1 - \frac{x}{K(1 - E/r)}\right)$.</li>
+  </ul>
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Comparez la transition de stabilité lorsque l'effort $E$ dépasse le taux intrinsèque $r$ (bifurcation transcritique).</li>
+  </ol>
+
+  <h3>5. Modèle Logistique avec Prélèvement Saisonnier Périodique</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>EDO non autonome représentant des saisons cycliques d'ouverture/fermeture de pêche ou de chasse :</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h_0\left(1 + A\sin(\omega t)\right)$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Remarquez que les pentes du champ de directions varient maintenant au cours du temps $t$, illustrant un régime non autonome.</li>
+    <li>Inspectez l'entraînement et les solutions limites périodiques autour de la capacité de charge.</li>
+  </ol>
+
+  <h3>6. Modèle de Population avec Effet Allee Critique</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Présente un seuil de survie lié à la sous-population $a$, en dessous duquel les populations s'éteignent :</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)\left(\frac{x}{a} - 1\right)$$
+  <ul>
+    <li><strong>Équilibres :</strong> $x = 0$ (extinction stable), $x = a$ (seuil instable), $x = K$ (capacité stable).</li>
+  </ul>
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Lancez des trajectoires commençant légèrement au-dessus et légèrement en dessous de $x = a$ pour démontrer la bistabilité.</li>
+  </ol>
+
+  <h3>7. Dynamique de Croissance Tumorale de Gompertz</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Modèle classique en oncologie où la décroissance relative de la croissance suit une loi logarithmique exponentielle :</p>
+  $$\frac{dx}{dt} = -a x \ln(b x)$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Examinez la saturation asymptotique à la capacité de charge de la tumeur $x^* = 1/b$.</li>
+  </ol>
+
+  <h3>8. Équation de Croissance Allométrique de Von Bertalanffy</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Modélise l'évolution de la masse corporelle de l'organisme en équilibrant l'anabolisme (surface) et le catabolisme (volume) :</p>
+  $$\frac{dx}{dt} = a x^{2/3} - b x$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Tracez les trajectoires s'approchant de la taille biologique adulte stable $x^* = (a/b)^3$.</li>
+  </ol>
+
+  <h2>II. Physique, Thermodynamique &amp; Mécanique</h2>
+
+  <h3>9. Loi de Refroidissement de Newton (Milieu Isotherme)</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Le taux d'échange de chaleur est directement proportionnel à l'écart de température avec l'ambiant $T_{amb}$ :</p>
+  $$\frac{dT}{dt} = -k(T - T_{amb})$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Observez l'asymptote horizontale stable à $T = T_{amb}$.</li>
+  </ol>
+
+  <h3>10. Refroidissement avec Température Ambiante Oscillante</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Prend en compte les variations de température circadiennes jour/nuit :</p>
+  $$\frac{dT}{dt} = -k(T - (T_0 + A\sin(\omega t)))$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Remarquez le décalage thermique (déphasage) et l'atténuation de l'amplitude dans la réponse de la température intérieure.</li>
+  </ol>
+
+  <h3>11. Chute Libre avec Frottement Linéaire de Stokes</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Régit l'amortissement fluide laminaire à basse vitesse sur les corps en chute :</p>
+  $$\frac{dv}{dt} = g - \frac{k}{m}v$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Observez la convergence monotone globale vers la vitesse terminale $v_{term} = mg/k$.</li>
+  </ol>
+
+  <h3>12. Chute Libre avec Frottement Aérodynamique Quadratique</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Régime de frottement newtonien turbulent pour les projectiles macroscopiques :</p>
+  $$\frac{dv}{dt} = g - \gamma v^2$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Vérifiez l'approche asymptotique vers la vitesse terminale $v_{term} = \sqrt{g/\gamma}$.</li>
+  </ol>
+
+  <h3>13. Vidange de Réservoir de Torricelli</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Vitesse d'écoulement à partir d'un orifice à arête vive sous l'effet de la gravité :</p>
+  $$\frac{dh}{dt} = -c\sqrt{h}$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Observez le comportement non lipschitzien à $h = 0$, conduisant à une vidange complète du réservoir en temps fini.</li>
+  </ol>
+
+  <h3>14. Circuit Électrique RL / RC avec Excitation Sinusoïdale</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Réponse linéaire variable dans le temps des réseaux électroniques réactifs :</p>
+  $$\frac{dI}{dt} + \frac{R}{L}I = \frac{V_0}{L}\cos(\omega t)$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Remarquez comment l'état transitoire décroît de manière exponentielle, s'installant dans une réponse forcée sinusoïdale.</li>
+  </ol>
+
+  <h3>15. Chaîne de Désintégration Radioactive de Bateman</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Cinétique du nucléide fils intermédiaire avec génération et désintégration simultanées :</p>
+  $$\frac{dx_2}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x_2$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Identifiez le moment de l'équilibre séculaire/transitoire maximal de la radioactivité fille.</li>
+  </ol>
+
+  <h2>III. Chimie &amp; Cinétique des Réactions</h2>
+
+  <h3>16. Réaction Chimique Réversible du Premier Ordre</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Équilibre dynamique direct/inverse entre les espèces chimiques $A \rightleftharpoons B$ :</p>
+  $$\frac{dx}{dt} = k_f (A_0 - x) - k_r x$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Vérifiez la convergence vers la concentration d'équilibre chimique $x^* = \frac{k_f A_0}{k_f + k_r}$.</li>
+  </ol>
+
+  <h3>17. Réaction Autocatalytique Isotherme</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Cinétique où la molécule produit catalyse sa propre synthèse :</p>
+  $$\frac{dx}{dt} = k x (C_0 - x)$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Remarquez la progression sigmoïdale caractéristique depuis la semence initiale jusqu'à la transformation totale du réactif.</li>
+  </ol>
+
+  <h3>18. Dilution dans un Réacteur Agité Continu (CSTR)</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Conservation du soluté dans un volume agité avec des flux d'entrée et de sortie :</p>
+  $$\frac{dC}{dt} = \frac{q}{V}(C_{in} - C)$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Observez le lavage exponentiel ou l'enrichissement s'approchant de l'état d'équilibre $C = C_{in}$.</li>
+  </ol>
+
+  <h2>IV. Géométrie, Singularités &amp; Bifurcations</h2>
+
+  <h3>19. Équation Linéaire avec Isoclines Obliques et Asymptotes</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Équation de référence non autonome canonique :</p>
+  $$\frac{dx}{dt} = t - x$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Activez l'outil Isoclines ($c = 0$) : observez la ligne $x = t$ divisant les pentes positives/négatives.</li>
+    <li>Identifiez l'asymptote inclinée invariante $x(t) = t - 1$.</li>
+  </ol>
+
+  <h3>20. Équation de Riccati avec Transition de Régime</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Équation différentielle quadratique non linéaire à coefficients variables :</p>
+  $$\frac{dx}{dt} = x^2 - t$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Examinez l'isocline zéro parabolique $t = x^2$ et la frontière séparant les solutions bornées de celles qui explosent.</li>
+  </ol>
+
+  <h3>21. Forme Normale de la Bifurcation Nœud-Col (Saddle-Node)</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Mécanisme topologique fondamental créant/détruisant des paires d'équilibres :</p>
+  $$\frac{dx}{dt} = r + x^2$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Faites glisser le paramètre $r$ : pour $r < 0$ il y a deux équilibres ; pour $r = 0$ ils fusionnent ; pour $r > 0$ le flux est libre.</li>
+  </ol>
+
+  <h3>22. Équation d'Explosion en Temps Fini (Blow-up)</h3>
+  <div class="tag">FORMULATION MATHÉMATIQUE &amp; PARAMÈTRES</div>
+  <p>Croissance super-linéaire démontrant la rupture du théorème d'existence globale :</p>
+  $$\frac{dx}{dt} = 1 + x^2$$
+  <div class="tag">DIRECTIVES D'EXPLORATION PRATIQUE</div>
+  <ol>
+    <li>Vérifiez la solution analytique $x(t) = \tan(t + C)$, connaissant des asymptotes verticales à $t \to \pi/2$.</li>
+  </ol>
+</template>
+<template id="guide-tpl-de" data-guide-title="Lernprogramm für Differenzialmodelle">
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Lernprogramm für Differenzialmodelle</title>
+  
+  
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #0f131a;
+      color: #cbd5e1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.8;
+      padding: 30px 45px 60px 45px;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    h1 {
+      color: #38bdf8;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .intro {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #1e293b;
+      margin: 28px 0;
+    }
+    h2 {
+      color: #38bdf8;
+      font-size: 18px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+      margin-top: 36px;
+      margin-bottom: 18px;
+    }
+    h3 {
+      color: #60a5fa;
+      font-size: 16px;
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    h4, .tag {
+      color: #a78bfa;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    p, li {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+    ul, ol {
+      padding-left: 22px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    b, strong {
+      color: #f1f5f9;
+    }
+    .math-block {
+      display: block;
+      margin: 18px 0;
+      padding: 10px 0;
+      text-align: center;
+      color: #f8fafc;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    mjx-container[jax="SVG"] {
+      padding: 4px 0 !important;
+      margin: 2px 0 !important;
+      outline: none !important;
+    }
+    .ref-list {
+      list-style-type: disc;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .ref-list li {
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .ref-list em {
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lernprogramm für Differenzialmodelle erster Ordnung</h1>
+  <div class="subtitle">Richtungsfeld-Analysator (dfieldX) — Version 1.1</div>
+  <p class="intro">
+    Dieser Leitfaden umfasst den kompletten kanonischen Katalog der in <strong>dfieldX</strong> implementierten gewöhnlichen Differenzialgleichungen erster Ordnung in der $(t, x)$-Ebene. Jedes Modell bietet die analytische Formulierung, die physikalisch-biologische Interpretation, Richtlinien zur numerischen Untersuchung im Richtungsfeld sowie klassische konzeptionelle Referenzen.
+  </p>
+
+  <h2>I. Populationsdynamik & Biomathematik</h2>
+
+  <h3>1. Malthusianisches Modell (Exponentielles Wachstum)</h3>
+  <div class="tag">MATHEMATISCHE FORMULIERUNG & PARAMETER</div>
+  <p>Beschreibt uneingeschränkte Pro-Kopf-Reproduktion ohne räumliche oder Nahrungsbeschränkungen:</p>
+  $$\frac{dx}{dt} = rx$$
+  <ul>
+    <li><strong>Parameter:</strong> $r = 0.5$ (intrinsische malthusianische Wachstumsrate).</li>
+    <li><strong>Gleichgewicht:</strong> $x = 0$ (Repellor für $r > 0$).</li>
+  </ul>
+  <div class="tag">PRAKTISCHE UNTERSUCHUNGSHINWEISE</div>
+  <ol>
+    <li>Beachten Sie, dass die Steigungen streng von $x$ abhängen (autonome Gleichung) und linear mit der Höhe ansteigen.</li>
+    <li>Starten Sie Lösungen mit $x_0 > 0$, um das uneingeschränkte exponentielle Wachstum $x(t) = x_0 e^{rt}$ zu überprüfen.</li>
+  </ol>
+
+  <h3>2. Logistisches Modell von Verhulst</h3>
+  <div class="tag">MATHEMATISCHE FORMULIERUNG & PARAMETER</div>
+  <p>Bezieht die ökologische Tragfähigkeit $K$ mit dichteabhängiger Selbstbegrenzung ein:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)$$
+  <ul>
+    <li><strong>Parameter:</strong> $r = 0.8$, $K = 5.0$.</li>
+    <li><strong>Gleichgewichte:</strong> $x = 0$ (instabil/Repellor), $x = K$ (asymptotisch stabiler Attraktor).</li>
+  </ul>
+  <div class="tag">PRAKTISCHE UNTERSUCHUNGSHINWEISE</div>
+  <ol>
+    <li>Starten Sie Anfangsbedingungen oberhalb und unterhalb von $K$. Beobachten Sie die glatte Konvergenz der Lösungen gegen $x = K$.</li>
+    <li>Beobachten Sie den Wendepunkt im Phasenporträt bei $x = K/2$, wo die Wachstumsrate ihren Höhepunkt erreicht.</li>
+  </ol>
+
+  <h3>3. Logistisches Modell mit konstanter Ernte</h3>
+  <div class="tag">MATHEMATISCHE FORMULIERUNG & PARAMETER</div>
+  <p>Modelliert logistisches Wachstum unter einer konstanten Entnahmequote $h$:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h$$
+  <ul>
+    <li><strong>Kritischer Schwellenwert:</strong> Eine Sattelknoten-Bifurkation tritt auf bei $h_c = \frac{rK}{4}$.</li>
+  </ul>
+  <div class="
+</template>
+<template id="guide-tpl-it" data-guide-title="Guida Didattica ai Modelli Differenziali">
+<h1>Guida Didattica ai Modelli Differenziali del Primo Ordine</h1>
+  <div class="subtitle">Analizzatore di Campi di Direzioni (dfieldX) — Versione 1.1</div>
+  <p class="intro">
+    Questa guida raccoglie il catalogo canonico completo delle equazioni differenziali ordinarie del primo ordine nel piano $(t, x)$ implementate in <strong>dfieldX</strong>. Ogni modello fornisce la formulazione analitica, l'interpretazione fisico-biologica, le linee guida per l'esplorazione numerica sul campo di direzioni e i classici riferimenti concettuali.
+  </p>
+
+  <h2>I. Dinamica delle Popolazioni & Biomatematica</h2>
+
+  <h3>1. Modello Malthusiano (Crescita Esponenziale)</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Descrive la riproduzione pro capite illimitata senza vincoli spaziali o alimentari:</p>
+  $$\frac{dx}{dt} = rx$$
+  <ul>
+    <li><strong>Parametri:</strong> $r = 0.5$ (tasso di crescita malthusiano intrinseco).</li>
+    <li><strong>Equilibrio:</strong> $x = 0$ (repulsore se $r > 0$).</li>
+  </ul>
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Notare che le pendenze dipendono strettamente da $x$ (equazione autonoma) e aumentano linearmente con l'altezza verticale.</li>
+    <li>Avviare le soluzioni con $x_0 > 0$ per verificare la crescita esponenziale illimitata $x(t) = x_0 e^{rt}$.</li>
+  </ol>
+
+  <h3>2. Modello Logistico di Verhulst</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Incorpora la capacità portante ambientale $K$ con autolimitazione dipendente dalla densità:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)$$
+  <ul>
+    <li><strong>Parametri:</strong> $r = 0.8$, $K = 5.0$.</li>
+    <li><strong>Equilibri:</strong> $x = 0$ (instabile/repulsore), $x = K$ (attrattore asintoticamente stabile).</li>
+  </ul>
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Avviare condizioni iniziali sopra e sotto $K$. Notare come le soluzioni convergano fluidamente verso $x = K$.</li>
+    <li>Osservare il punto di flesso nel ritratto di fase a $x = K/2$, dove il tasso di crescita raggiunge il picco.</li>
+  </ol>
+
+  <h3>3. Modello Logistico con Raccolto Costante</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Modella la crescita logistica soggetta a una quota di estrazione costante $h$:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h$$
+  <ul>
+    <li><strong>Soglia Critica:</strong> La biforcazione sella-nodo si verifica a $h_c = \frac{rK}{4}$.</li>
+  </ul>
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Impostare $h < h_c$: esistono due equilibri (nodo stabile e soglia instabile).</li>
+    <li>Aumentare $h > h_c$ usando i Cursori dei Parametri per assistere al collasso (estinzione) attraverso tutti gli stati iniziali.</li>
+  </ol>
+
+  <h3>4. Modello Logistico con Raccolto Proporzionale allo Sforzo</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Tasso di raccolta proporzionale all'attuale densità di popolazione ($E x$):</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - Ex$$
+  <ul>
+    <li><strong>Crescita Effettiva:</strong> $\frac{dx}{dt} = (r - E)x\left(1 - \frac{x}{K(1 - E/r)}\right)$.</li>
+  </ul>
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Confrontare la transizione di stabilità quando lo sforzo $E$ supera il tasso intrinseco $r$ (biforcazione transcrittica).</li>
+  </ol>
+
+  <h3>5. Modello Logistico con Raccolto Stagionale Periodico</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>ODE non autonoma che rappresenta stagioni di caccia o pesca ciclicamente aperte/chiuse:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h_0\left(1 + A\sin(\omega t)\right)$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Notare come le pendenze del campo di direzioni varino ora lungo il tempo $t$, illustrando un regime non autonomo.</li>
+    <li>Ispezionare il trascinamento e le soluzioni limite periodiche attorno alla capacità portante.</li>
+  </ol>
+
+  <h3>6. Modello di Popolazione con Effetto Allee Critico</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Presenta una soglia minima di sopravvivenza $a$ al di sotto della quale la popolazione si estingue:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)\left(\frac{x}{a} - 1\right)$$
+  <ul>
+    <li><strong>Equilibri:</strong> $x = 0$ (estinzione stabile), $x = a$ (soglia instabile), $x = K$ (capacità stabile).</li>
+  </ul>
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Avviare traiettorie partendo leggermente sopra e sotto $x = a$ per dimostrare la bistabilità.</li>
+  </ol>
+
+  <h3>7. Dinamica di Crescita Tumorale di Gompertz</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Modello classico in oncologia dove il decadimento della crescita relativa segue una legge logaritmica esponenziale:</p>
+  $$\frac{dx}{dt} = -a x \ln(b x)$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Esaminare la saturazione asintotica alla capacità portante del tumore $x^* = 1/b$.</li>
+  </ol>
+
+  <h3>8. Equazione di Crescita Allometrica di Von Bertalanffy</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Modella l'evoluzione della massa corporea dell'organismo bilanciando anabolismo (superficie) e catabolismo (volume):</p>
+  $$\frac{dx}{dt} = a x^{2/3} - b x$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Tracciare le traiettorie che si avvicinano alla dimensione biologica adulta stabile $x^* = (a/b)^3$.</li>
+  </ol>
+
+  <h2>II. Fisica, Termodinamica & Meccanica</h2>
+
+  <h3>9. Legge di Raffreddamento di Newton (Mezzo Isotermo)</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Tasso di scambio termico direttamente proporzionale alla discrepanza di temperatura con l'ambiente $T_{amb}$:</p>
+  $$\frac{dT}{dt} = -k(T - T_{amb})$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Osservare l'asintoto orizzontale stabile a $T = T_{amb}$.</li>
+  </ol>
+
+  <h3>10. Raffreddamento con Temperatura Ambiente Oscillante</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Tiene conto delle variazioni di temperatura circadiane giorno/notte:</p>
+  $$\frac{dT}{dt} = -k(T - (T_0 + A\sin(\omega t)))$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Notare il ritardo termico (sfasamento) e l'attenuazione dell'ampiezza nella risposta della temperatura interna.</li>
+  </ol>
+
+  <h3>11. Caduta Libera con Attrito Lineare di Stokes</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Governa lo smorzamento laminare a bassa velocità del fluido sui corpi in caduta:</p>
+  $$\frac{dv}{dt} = g - \frac{k}{m}v$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Osservare la convergenza monotona globale verso la velocità terminale $v_{term} = mg/k$.</li>
+  </ol>
+<h3>12. Caduta Libera con Attrito Aerodinamico Quadratico</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Regime di resistenza turbolenta newtoniana per proiettili macroscopici:</p>
+  $$\frac{dv}{dt} = g - \gamma v^2$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Verificare l'avvicinamento asintotico alla velocità terminale $v_{term} = \sqrt{g/\gamma}$.</li>
+  </ol>
+
+  <h3>13. Svuotamento del Serbatoio di Torricelli</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Velocità di efflusso da un orifizio a spigolo vivo sotto gravità:</p>
+  $$\frac{dh}{dt} = -c\sqrt{h}$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Osservare il comportamento non-Lipschitz a $h = 0$, che porta allo svuotamento completo del serbatoio in tempo finito.</li>
+  </ol>
+
+  <h3>14. Circuito Elettrico RL / RC con Eccitazione Sinusoidale</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Risposta lineare tempo-variante di reti elettroniche reattive:</p>
+  $$\frac{dI}{dt} + \frac{R}{L}I = \frac{V_0}{L}\cos(\omega t)$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Notare come lo stato transitorio decada esponenzialmente, assestandosi in una risposta forzata sinusoidale.</li>
+  </ol>
+
+  <h3>15. Catena di Decadimento Radioattivo di Bateman</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Cinetica del nuclide figlio intermedio con generazione e disintegrazione concomitanti:</p>
+  $$\frac{dx_2}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x_2$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Identificare il momento di picco di equilibrio secolare/transitorio di massima radioattività del figlio.</li>
+  </ol>
+
+  <h2>III. Chimica & Cinetica delle Reazioni</h2>
+
+  <h3>16. Reazione Chimica Reversibile di Primo Ordine</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Equilibrio dinamico diretto/inverso tra le specie chimiche $A \rightleftharpoons B$:</p>
+  $$\frac{dx}{dt} = k_f (A_0 - x) - k_r x$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Verificare la convergenza verso la concentrazione di equilibrio chimico $x^* = \frac{k_f A_0}{k_f + k_r}$.</li>
+  </ol>
+
+  <h3>17. Reazione Autocatalitica Isoterma</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Cinetica in cui le molecole di prodotto catalizzano la propria sintesi:</p>
+  $$\frac{dx}{dt} = k x (C_0 - x)$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Notare la caratteristica progressione sigmoidale dal seme iniziale alla trasformazione totale del reagente.</li>
+  </ol>
+
+  <h3>18. Reattore a Serbatoio Agitato Continuo (CSTR)</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Conservazione del soluto in un volume agitato con flussi di ingresso e uscita:</p>
+  $$\frac{dC}{dt} = \frac{q}{V}(C_{in} - C)$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Osservare il dilavamento esponenziale o l'arricchimento avvicinandosi allo stato stazionario $C = C_{in}$.</li>
+  </ol>
+
+  <h2>IV. Geometria, Singolarità & Biforcazioni</h2>
+
+  <h3>19. Equazione Lineare con Isocline Oblique e Asintoti</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Equazione canonica non autonoma di riferimento:</p>
+  $$\frac{dx}{dt} = t - x$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Attivare lo strumento Isocline ($c = 0$): osservare la linea $x = t$ che divide le pendenze positive/negative.</li>
+    <li>Identificare l'asintoto obliquo invariante $x(t) = t - 1$.</li>
+  </ol>
+
+  <h3>20. Equazione di Riccati con Transizione di Regime</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Equazione differenziale quadratica non lineare con coefficienti variabili:</p>
+  $$\frac{dx}{dt} = x^2 - t$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Esaminare l'isoclina nulla parabolica $t = x^2$ e il confine che separa le soluzioni limitate da quelle che esplodono.</li>
+  </ol>
+
+  <h3>21. Forma Normale della Biforcazione Sella-Nodo</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Meccanismo topologico fondamentale che crea o distrugge coppie di equilibri:</p>
+  $$\frac{dx}{dt} = r + x^2$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Scorrere il parametro $r$: per $r < 0$ ci sono due equilibri; per $r = 0$ si fondono; per $r > 0$ il flusso non è ostacolato.</li>
+  </ol>
+
+  <h3>22. Esplosione in Tempo Finito (Blow-up)</h3>
+  <div class="tag">FORMULAZIONE MATEMATICA & PARAMETRI</div>
+  <p>Crescita superlineare che dimostra il collasso del teorema di esistenza globale:</p>
+  $$\frac{dx}{dt} = 1 + x^2$$
+  <div class="tag">LINEE GUIDA PER L'ESPLORAZIONE PRATICA</div>
+  <ol>
+    <li>Verificare la soluzione analitica $x(t) = \tan(t + C)$, che sperimenta asintoti verticali per $t \to \pi/2$.</li>
+  </ol>
+</template>
+<template id="guide-tpl-ja" data-guide-title="dfieldX — 微分方程式モデルチュートリアルガイド">
+<h1>dfieldX — 1次元常微分方程式と方向場チュートリアルガイド</h1>
+  <p>このガイドでは、<strong>dfieldX</strong> を用いて1次元常微分方程式 <code>dx/dt = f(t, x)</code> の定性的挙動と数値解を調べる方法を説明します。</p>
+
+  <h2>1. 方向場と初期条件</h2>
+  <div class="box">
+    <ul>
+      <li><strong>定義域とパラメータ：</strong>左パネルで <code>t</code> と <code>x</code> の範囲を設定し、必要に応じて <code>a=1.0, b=2.0</code> のようにパラメータを定義します。</li>
+      <li><strong>方向場の更新：</strong>式やパラメータを変更したら方向場を更新し、勾配場の変化を確認します。</li>
+      <li><strong>軌道の描画：</strong>初期条件 <code>(t0, x0)</code> を指定して描画するか、キャンバス上をクリックして数値軌道を生成します。</li>
+    </ul>
+  </div>
+
+  <h2>2. 等傾線・平衡点・相図</h2>
+  <div class="box">
+    <ul>
+      <li><strong>等傾線：</strong><code>f(t, x) = c</code> を満たす曲線を調べます。特に <code>c = 0</code> のゼロ等傾線は水平な接線に対応します。</li>
+      <li><strong>平衡点：</strong>自励方程式 <code>dx/dt = f(x)</code> に対して平衡点を解析し、安定性や分岐を確認できます。</li>
+      <li><strong>x' と x の相図：</strong>状態変数 <code>x</code> に対する変化率 <code>x'</code> の振る舞いを視覚化します。</li>
+    </ul>
+  </div>
+
+  <h2>3. モデルギャラリーと書き出し</h2>
+  <div class="box">
+    <ul>
+      <li><strong>モデルギャラリー：</strong>個体群成長、漁獲ロジスティック、アリー効果、冷却法則、回路、反応速度論、分岐モデルなどを収録しています。</li>
+      <li><strong>PNG / SVG 書き出し：</strong>ダーク背景・白背景・透過背景に対応しており、講義資料や論文、LaTeX 文書に活用できます。</li>
+    </ul>
+  </div>
+</template>
+<template id="guide-tpl-ru" data-guide-title="Учебное руководство dfieldX">
+<h1>Учебное руководство по дифференциальным моделям</h1>
+  <div class="subtitle">Анализатор полей направлений (dfieldX) — Версия 1.1</div>
+  <p class="intro">
+    Это руководство содержит полный канонический каталог обыкновенных дифференциальных уравнений первого порядка на плоскости $(t, x)$, реализованных в <strong>dfieldX</strong>. Каждая модель включает аналитическую формулировку, физическую/биологическую интерпретацию, рекомендации по численному исследованию поля направлений и классические концептуальные ссылки.
+  </p>
+
+  <h2>I. Популяционная динамика и биоматематика</h2>
+
+  <h3>1. Мальтузианская модель (Экспоненциальный рост)</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Описывает неограниченное размножение на душу населения без пространственных или пищевых ограничений:</p>
+  $$\frac{dx}{dt} = rx$$
+  <ul>
+    <li><strong>Параметры:</strong> $r = 0.5$ (собственный мальтузианский темп роста).</li>
+    <li><strong>Равновесие:</strong> $x = 0$ (источник, если $r > 0$).</li>
+  </ul>
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Обратите внимание, что наклоны зависят строго от $x$ (автономное уравнение) и линейно возрастают по вертикали.</li>
+    <li>Запустите решения с $x_0 > 0$, чтобы проверить неограниченный экспоненциальный рост $x(t) = x_0 e^{rt}$.</li>
+  </ol>
+
+  <h3>2. Логистическая модель Ферхюльста</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Учитывает экологическую емкость среды $K$ с самоограничением, зависящим от плотности:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)$$
+  <ul>
+    <li><strong>Параметры:</strong> $r = 0.8$, $K = 5.0$.</li>
+    <li><strong>Равновесия:</strong> $x = 0$ (неустойчивое/источник), $x = K$ (асимптотически устойчивый аттрактор).</li>
+  </ul>
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Запустите начальные условия выше и ниже $K$. Обратите внимание, что решения плавно сходятся к $x = K$.</li>
+    <li>Наблюдайте точку перегиба на фазовом графике при $x = K/2$, где скорость роста достигает максимума.</li>
+  </ol>
+
+  <h3>3. Логистическая модель с постоянным выловом</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Моделирует логистический рост с учетом фиксированной квоты вылова $h$:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h$$
+  <ul>
+    <li><strong>Критический порог:</strong> Седло-узловая бифуркация происходит при $h_c = \frac{rK}{4}$.</li>
+  </ul>
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Установите $h < h_c$: существуют два равновесия (устойчивый узел и неустойчивый порог).</li>
+    <li>Увеличьте $h > h_c$ с помощью ползунков параметров, чтобы наблюдать коллапс вымирания для всех начальных состояний.</li>
+  </ol>
+
+  <h3>4. Логистическая модель с пропорциональным усилием вылова</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Скорость вылова пропорциональна текущей плотности популяции ($E x$):</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - Ex$$
+  <ul>
+    <li><strong>Эффективный рост:</strong> $\frac{dx}{dt} = (r - E)x\left(1 - \frac{x}{K(1 - E/r)}\right)$.</li>
+  </ul>
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Сравните переход стабильности, когда усилие $E$ превышает собственный темп $r$ (транскритическая бифуркация).</li>
+  </ol>
+
+  <h3>5. Логистическая модель с периодическим сезонным выловом</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Неавтономное ОДУ, представляющее циклические открытые/закрытые сезоны рыбалки или охоты:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right) - h_0\left(1 + A\sin(\omega t)\right)$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Обратите внимание, что наклоны поля направлений теперь изменяются со временем $t$, иллюстрируя неавтономный режим.</li>
+    <li>Исследуйте захват и периодические предельные решения вокруг емкости среды.</li>
+  </ol>
+
+  <h3>6. Модель популяции с критическим эффектом Олли</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Имеет порог выживания при недостаточной плотности $a$, ниже которого популяции вымирают:</p>
+  $$\frac{dx}{dt} = rx\left(1 - \frac{x}{K}\right)\left(\frac{x}{a} - 1\right)$$
+  <ul>
+    <li><strong>Равновесия:</strong> $x = 0$ (устойчивое вымирание), $x = a$ (неустойчивый порог), $x = K$ (устойчивая емкость).</li>
+  </ul>
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Выпустите траектории, начинающиеся чуть выше и чуть ниже $x = a$, чтобы продемонстрировать бистабильность.</li>
+  </ol>
+
+  <h3>7. Динамика роста опухоли Гомпертца</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Классическая модель в онкологии, где относительное затухание роста подчиняется экспоненциальному логарифмическому закону:</p>
+  $$\frac{dx}{dt} = -a x \ln(b x)$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Изучите асимптотическое насыщение при емкости опухоли $x^* = 1/b$.</li>
+  </ol>
+
+  <h3>8. Аллометрическое уравнение роста фон Берталанфи</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Моделирует эволюцию массы тела организма, балансируя анаболизм (площадь поверхности) и катаболизм (объем):</p>
+  $$\frac{dx}{dt} = a x^{2/3} - b x$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Проследите траектории, приближающиеся к устойчивому биологическому размеру взрослой особи $x^* = (a/b)^3$.</li>
+  </ol>
+
+  <h2>II. Физика, термодинамика и механика</h2>
+
+  <h3>9. Закон охлаждения Ньютона (Изотермическая среда)</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Скорость теплообмена прямо пропорциональна разнице температур с окружающей средой $T_{amb}$:</p>
+  $$\frac{dT}{dt} = -k(T - T_{amb})$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Наблюдайте устойчивую горизонтальную асимптоту при $T = T_{amb}$.</li>
+  </ol>
+
+  <h3>10. Охлаждение с колеблющейся температурой окружающей среды</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Учитывает циркадные суточные колебания температуры:</p>
+  $$\frac{dT}{dt} = -k(T - (T_0 + A\sin(\omega t)))$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Обратите внимание на тепловое запаздывание (сдвиг фаз) и затухание амплитуды во внутренней температурной реакции.</li>
+  </ol>
+
+  <h3>11. Свободное падение с линейным сопротивлением Стокса</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Описывает ламинарное низкоскоростное сопротивление жидкости для падающих тел:</p>
+  $$\frac{dv}{dt} = g - \frac{k}{m}v$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Наблюдайте глобальную монотонную сходимость к установившейся скорости $v_{term} = mg/k$.</li>
+  </ol>
+
+  <h3>12. Свободное падение с квадратичным аэродинамическим сопротивлением</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Режим турбулентного ньютоновского сопротивления для макроскопических снарядов:</p>
+  $$\frac{dv}{dt} = g - \gamma v^2$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Проверьте асимптотическое приближение к установившейся скорости $v_{term} = \sqrt{g/\gamma}$.</li>
+  </ol>
+
+  <h3>13. Опорожнение резервуара Торричелли</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Скорость истечения из отверстия с острыми краями под действием силы тяжести:</p>
+  $$\frac{dh}{dt} = -c\sqrt{h}$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Наблюдайте нелипшицево поведение при $h = 0$, приводящее к полному опорожнению резервуара за конечное время.</li>
+  </ol>
+
+  <h3>14. Электрическая цепь RL / RC с синусоидальным возбуждением</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Линейный изменяющийся во времени отклик реактивных электронных цепей:</p>
+  $$\frac{dI}{dt} + \frac{R}{L}I = \frac{V_0}{L}\cos(\omega t)$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Обратите внимание, как переходное состояние экспоненциально затухает, переходя в синусоидальный вынужденный отклик.</li>
+  </ol>
+
+  <h3>15. Цепочка радиоактивного распада Бейтмена</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Кинетика промежуточного дочернего нуклида с одновременным образованием и распадом:</p>
+  $$\frac{dx_2}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x_2$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Определите пиковый момент векового/переходного равновесия максимальной дочерней радиоактивности.</li>
+  </ol>
+
+  <h2>III. Химия и кинетика реакций</h2>
+
+  <h3>16. Обратимая химическая реакция первого порядка</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Динамическое прямое/обратное равновесие между химическими веществами $A \rightleftharpoons B$:</p>
+  $$\frac{dx}{dt} = k_f (A_0 - x) - k_r x$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Проверьте сходимость к равновесной химической концентрации $x^* = \frac{k_f A_0}{k_f + k_r}$.</li>
+  </ol>
+
+  <h3>17. Изотермическая автокаталитическая реакция</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Кинетика, при которой молекула продукта катализирует собственный синтез:</p>
+  $$\frac{dx}{dt} = k x (C_0 - x)$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Обратите внимание на характерную сигмоидальную прогрессию от начальной затравки до полного превращения реагента.</li>
+  </ol>
+
+  <h3>18. Разбавление в реакторе идеального смешения (CSTR)</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Баланс массы растворенного вещества в хорошо перемешиваемом резервуаре с входящими и исходящими потоками:</p>
+  $$\frac{dC}{dt} = \frac{q}{V}(C_{in} - C)$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Наблюдайте экспоненциальное вымывание или обогащение, приближающееся к стационарному состоянию $C = C_{in}$.</li>
+  </ol>
+
+  <h2>IV. Геометрия, сингулярности и бифуркации</h2>
+
+  <h3>19. Линейное уравнение с наклонными изоклинами и асимптотами</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Каноническое неавтономное эталонное уравнение:</p>
+  $$\frac{dx}{dt} = t - x$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Активируйте инструмент Изоклины ($c = 0$): наблюдайте линию $x = t$, разделяющую положительные/отрицательные наклоны.</li>
+    <li>Определите инвариантную наклонную асимптоту $x(t) = t - 1$.</li>
+  </ol>
+
+  <h3>20. Уравнение Риккати с сменой режима</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Нелинейное квадратичное дифференциальное уравнение с переменными коэффициентами:</p>
+  $$\frac{dx}{dt} = x^2 - t$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Исследуйте параболическую нулевую изоклину $t = x^2$ и границу, разделяющую ограниченные решения и решения с обострением (blow-up).</li>
+  </ol>
+
+  <h3>21. Нормальная форма седло-узловой бифуркации</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Фундаментальный топологический механизм, создающий/уничтожающий пары равновесий:</p>
+  $$\frac{dx}{dt} = r + x^2$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Сдвиньте параметр $r$: при $r < 0$ есть два равновесия; при $r = 0$ они сливаются; при $r > 0$ поток свободен.</li>
+  </ol>
+
+  <h3>22. Уравнение взрыва за конечное время (Blow-up)</h3>
+  <div class="tag">МАТЕМАТИЧЕСКАЯ ФОРМУЛИРОВКА И ПАРАМЕТРЫ</div>
+  <p>Суперлинейный рост, демонстрирующий нарушение глобальной теоремы существования:</p>
+  $$\frac{dx}{dt} = 1 + x^2$$
+  <div class="tag">ПРАКТИЧЕСКИЕ РЕКОМЕНДАЦИИ ПО ИССЛЕДОВАНИЮ</div>
+  <ol>
+    <li>Проверьте аналитическое решение $x(t) = \tan(t + C)$, имеющее вертикальные асимптоты при $t \to \pi/2$.</li>
+  </ol>
+</template>
+<template id="guide-tpl-bg" data-guide-title="Учебно ръководство на dfieldX">
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Учебно ръководство на dfieldX</title>
+  
+  
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #0f131a;
+      color: #cbd5e1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.8;
+      padding: 30px 45px 60px 45px;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    h1 {
+      color: #38bdf8;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .intro {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #1e293b;
+      margin: 28px 0;
+    }
+    h2 {
+      color: #38bdf8;
+      font-size: 18px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+      margin-top: 36px;
+      margin-bottom: 18px;
+    }
+    h3 {
+      color: #60a5fa;
+      font-size: 16px;
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    h4 {
+      color: #a78bfa;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    p, li {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+    ul, ol {
+      padding-left: 22px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    b, strong {
+      color: #f1f5f9;
+    }
+    .math-block {
+      display: block;
+      margin: 18px 0;
+      padding: 10px 0;
+      text-align: center;
+      color: #f8fafc;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    mjx-container[jax="SVG"] {
+      padding: 4px 0 !important;
+      margin: 2px 0 !important;
+      outline: none !important;
+    }
+    .ref-list {
+      list-style-type: disc;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .ref-list li {
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .ref-list em {
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Учебно ръководство за диференциални модели от 1-ви ред</h1>
+  <div class="subtitle">Direction Field Analyzer (dfieldX) — Версия 1.1</div>
+  <div class="intro">
+    Това ръководство събира пълния каноничен каталог от обикновени диференциални уравнения от първи ред в равнината \((t, x)\), реализирани в <b>dfieldX</b>. Всеки модел включва аналитична формулировка, физическа/биологична интерпретация, ръководство за експериментиране в полето на посоките и класически концептуални препратки.
+  </div>
+
+  <hr>
+
+  <h2>I. Популационна динамика и Биоматематика</h2>
+
+  <h3>1. Малтусиански модел (Експоненциален растеж)</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <p>Описва неограничено възпроизводство на глава от населението без пространствени или хранителни ограничения:</p>
+  <div class="math-block">\[\frac{dx}{dt} = r x\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 0.5\) (вътрешна скорост на малтусиански растеж).</li>
+    <li><b>Равновесие:</b> \(x = 0\) (репулсор, ако \(r > 0\)).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Обърнете внимание, че наклоните зависят изключително от \(x\) (автономно уравнение) и нарастват линейно с височината във вертикалната равнина.</li>
+    <li>Стартирайте решения с \(x_0 > 0\) и проверете неограничения експоненциален растеж \(x(t) = x_0 e^{rt}\).</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Malthus, T. R. (1798). <em>An Essay on the Principle of Population</em>. J. Johnson, London.</li>
+  </ul>
+
+  <h3>2. Логистичен модел на Verhulst</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <p>Въвежда вътрешновидова конкуренция и капацитет на средата \(K\):</p>
+  <div class="math-block">\[\frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right)\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\).</li>
+    <li><b>Равновесия:</b> \(x = 0\) (нестабилно), \(x = K = 10.0\) (глобален асимптотичен атрактор за \(x > 0\)).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Забележете хоризонталната изоклина с нулев наклон при \(x = 10.0\).</li>
+    <li>Кликнете върху начални условия \(0 < x_0 < 10\) и вижте класическата сигмоидна крива с инфлексна точка при \(x = K/2 = 5.0\).</li>
+  </ol>
+  <h4>Концептуални препратки</h4>
+  <ul class="ref-list">
+    <li>Verhulst, P. F. (1838). <em>Notice sur la loi que la population poursuit dans son accroissement</em>. Corr. Math. et Phys., 10, 113-121.</li>
+    <li>Murray, J. D. (2002). <em>Mathematical Biology: I. An Introduction</em> (3rd ed.). Springer.</li>
+  </ul>
+
+  <h3>3. Логистичен модел с постоянен улов</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\), \(h = 2.0\) (постоянна скорост на извличане).</li>
+    <li><b>Бифуркация:</b> Максималното устойчиво усилие е \(h_c = rK/4 = 2.5\). За \(h < h_c\) възникват две равновесия.</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Опитайте да промените \(h = 2.0\) на \(h = 2.6\) (свръхулов). Наблюдавайте изчезването на равновесните точки и неизбежното изчезване за всяко начално условие.</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Clark, C. W. (1990). <em>Mathematical Bioeconomics: The Optimal Management of Renewable Resources</em>. Wiley.</li>
+  </ul>
+
+  <h3>4. Логистичен модел с улов пропорционален на усилието</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - E x = x \left[ (r - E) - \frac{r}{K} x \right]\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\), \(E = 0.3\) (усилие за улов).</li>
+    <li><b>Ново устойчиво равновесие:</b> \(x^* = K (1 - E/r) = 7.0\).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Проверете, че непрекъснатото увеличаване на \(E\) плавно намалява равновесната биомаса, претърпявайки транскритична бифуркация при \(E = r\).</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>5. Логистичен модел с периодичен сезонен улов</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h_0 [1 + \sin(\omega t)]\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\), \(h_0 = 1.5\), \(\omega = 1.0\).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Наблюдавайте вълнообразните нестационарни изоклини в равнината \((t, x)\).</li>
+    <li>Стартирайте решения и идентифицирайте атракторния граничен цикъл с период \(T = 2\pi/\omega\).</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Kot, M. (2001). <em>Elements of Mathematical Ecology</em>. Cambridge University Press.</li>
+  </ul>
+
+  <h3>6. Популационен модел с критичен ефект на Allee</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dx}{dt} = r x \left(\frac{x}{A} - 1\right)\left(1 - \frac{x}{K}\right)\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 0.5\), \(A = 2.0\) (критичен праг), \(K = 10.0\).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Стартирайте решения при \(x_0 = 1.9\) и \(x_0 = 2.1\) и визуализирайте сепаратрисата при \(x = 2.0\).</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Allee, W. C. (1938). <em>The Social Life of Animals</em>. W. W. Norton & Co.</li>
+  </ul>
+
+  <h3>7. Динамика на туморен растеж на Gompertz</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dx}{dt} = -r x \ln\left(\frac{x}{K}\right)\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 0.4\), \(K = 8.0\).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Сравнете с логистичния модел: моделът на Gompertz се забавя плавно, тъй като \(x \to K\), улавяйки забавянето в пролиферацията на неопластичните клетки.</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Gompertz, B. (1825). <em>On the Nature of the Function Expressive of the Law of Human Mortality</em>. Phil. Trans. R. Soc., 115, 513-585.</li>
+  </ul>
+
+  <h3>8. Алометрично уравнение на Von Bertalanffy</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <p>Моделира наддаването на маса чрез повърхностна асимилация срещу обемна метаболитна консумация:</p>
+  <div class="math-block">\[\frac{dx}{dt} = a x^{2/3} - b x\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(a = 1.2\), \(b = 0.4\). Максимален асимптотичен размер: \(x_\infty = (a/b)^3 = 27.0\).</li>
+  </ul>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Von Bertalanffy, L. (1957). <em>Quantitative Laws in Metabolism and Growth</em>. Q. Rev. Biol., 32(3), 217-231.</li>
+  </ul>
+
+  <hr>
+
+  <h2>II. Физика, Термодинамика и Механика</h2>
+
+  <h3>9. Закон за охлаждане на Newton (Изотермична среда)</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dT}{dt} = -k (T - T_a)\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(k = 0.3\), \(T_a = 20.0\) (околна температура).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Всички решения колапсират експоненциално към хоризонталната асимптотична права \(T = 20.0\).</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Newton, I. (1701). <em>Scala graduum Caloris</em>. Phil. Trans., 22, 824-829.</li>
+  </ul>
+
+  <h3>10. Охлаждане с осцилираща околна температура</h3>
+  <h4>Математическа формулировка и параметри</h4>
+    \[\frac{dT}{dt} = -k \left\{ T - \left[ T_0 + A \sin(\omega t) \right] \right\}\]
+  <ul>
+    <li><b>Параметри:</b> \(k = 0.4\), \(T_0 = 20.0\), \(A = 8.0\), \(\omega = 0.5\).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Наблюдавайте топлинното фазово закъснение и затихването в амплитудата на осцилация на тялото.</li>
+  </ol>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Boyce, W. E., & DiPrima, R. C. (2012). <em>Elementary Differential Equations</em>. Wiley.</li>
+  </ul>
+
+  <h3>11. Свободно падане с линейно съпротивление на Stokes</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dv}{dt} = g - \gamma v\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(g = 9.8\), \(\gamma = 0.5\). Терминална скорост: \(v_t = g/\gamma = 19.6\text{ m/s}\).</li>
+  </ul>
+  <h4>Концептуална препратка</h4>
+  <ul class="ref-list">
+    <li>Stokes, G. G. (1851). <em>On the Effect of the Internal Friction of Fluids on the Motion of Pendulums</em>. Trans. Camb. Phil. Soc., 9, 8-106.</li>
+  </ul>
+
+  <h3>12. Падане с квадратично аеродинамично съпротивление</h3>
+  <h4>Математическа формулировка и параметри</h4>
+  <div class="math-block">\[\frac{dv}{dt} = g - k v^2\]</div>
+  <ul>
+    <li><b>Параметри:</b> \(g = 9.8\), \(k = 0.05\). Терминална скорост: \(v_t = \sqrt{g/k} = 14.0\text{ m/s}\).</li>
+  </ul>
+  <h4>Практическо ръководство за изследване</h4>
+  <ol>
+    <li>Стартирайте орбити от покой (\(v_0 = 0\)) и при високи скорости (\(v_0 =
+</template>
+<template id="guide-tpl-uk" data-guide-title="Навчальний посібник dfieldX">
+<h1>Навчальний посібник з диференціальних моделей 1-го порядку</h1>
+  <div class="subtitle">Direction Field Analyzer (dfieldX) — Версія 1.1</div>
+  <div class="intro">
+    Цей посібник містить повний канонічний каталог звичайних диференціальних рівнянь першого порядку на площині \((t, x)\), реалізованих у <b>dfieldX</b>. Кожна модель має аналітичне формулювання, фізичну/біологічну інтерпретацію, посібник з експериментування в полі напрямків та класичні концептуальні посилання.
+  </div>
+
+  <hr>
+
+  <h2>I. Популяційна динаміка та Біоматематика</h2>
+
+  <h3>1. Мальтузіанська модель (Експоненціальне зростання)</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <p>Описує необмежене відтворення на душу населення без просторових або харчових обмежень:</p>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 0.5\) (внутрішня швидкість мальтузіанського росту).</li>
+    <li><b>Рівновага:</b> \(x = 0\) (репульсор, якщо \(r > 0\)).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Зверніть увагу, що нахили залежать виключно від \(x\) (автономне рівняння) і лінійно зростають з висотою у вертикальній площині.</li>
+    <li>Запустіть розв'язки з \(x_0 > 0\) і перевірте необмежене експоненціальне зростання \(x(t) = x_0 e^{rt}\).</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Malthus, T. R. (1798). <em>An Essay on the Principle of Population</em>. J. Johnson, London.</li>
+  </ul>
+
+  <h3>2. Логістична модель Verhulst</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <p>Вводить внутрішньовидову конкуренцію та ємність середовища \(K\):</p>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\).</li>
+    <li><b>Рівноваги:</b> \(x = 0\) (нестабільна), \(x = K = 10.0\) (глобальний асимптотичний атрактор для \(x > 0\)).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Зверніть увагу на горизонтальну ізокліну з нульовим нахилом при \(x = 10.0\).</li>
+    <li>Клацніть на початкові умови \(0 < x_0 < 10\) і побачите класичну сигмоїдну криву з точкою перегину при \(x = K/2 = 5.0\).</li>
+  </ol>
+  <h4>Концептуальні посилання</h4>
+  <ul class="ref-list">
+    <li>Verhulst, P. F. (1838). <em>Notice sur la loi que la population poursuit dans son accroissement</em>. Corr. Math. et Phys., 10, 113-121.</li>
+    <li>Murray, J. D. (2002). <em>Mathematical Biology: I. An Introduction</em> (3rd ed.). Springer.</li>
+  </ul>
+
+  <h3>3. Логістична модель з постійним виловом</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\), \(h = 2.0\) (постійна швидкість вилучення).</li>
+    <li><b>Біфуркація:</b> Максимальне стійке зусилля становить \(h_c = rK/4 = 2.5\). Для \(h < h_c\) виникають дві рівноваги.</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Спробуйте змінити \(h = 2.0\) на \(h = 2.6\) (надмірний вилов). Спостерігайте зникнення точок рівноваги та неминуче вимирання для будь-якої початкової умови.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Clark, C. W. (1990). <em>Mathematical Bioeconomics: The Optimal Management of Renewable Resources</em>. Wiley.</li>
+  </ul>
+
+  <h3>4. Логістична модель з виловом, пропорційним зусиллю</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - E x = x \left[ (r - E) - \frac{r}{K} x \right] \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\), \(E = 0.3\) (зусилля вилову).</li>
+    <li><b>Нова стійка рівновага:</b> \(x^* = K (1 - E/r) = 7.0\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Перевірте, що безперервне збільшення \(E\) плавно зменшує рівноважну біомасу, зазнаючи транскритичної біфуркації при \(E = r\).</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>5. Логистична модель з періодичним сезонним виловом</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(1 - \frac{x}{K}\right) - h_0 [1 + \sin(\omega t)] \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 1.0\), \(K = 10.0\), \(h_0 = 1.5\), \(\omega = 1.0\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Спостерігайте хвилясті нестаціонарні ізокліни на площині \((t, x)\).</li>
+    <li>Запустіть розв'язки та ідентифікуйте атракторний граничний цикл з періодом \(T = 2\pi/\omega\).</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Kot, M. (2001). <em>Elements of Mathematical Ecology</em>. Cambridge University Press.</li>
+  </ul>
+
+  <h3>6. Популяційна модель з критичним ефектом Allee</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = r x \left(\frac{x}{A} - 1\right)\left(1 - \frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 0.5\), \(A = 2.0\) (критичний поріг), \(K = 10.0\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Запустіть розв'язки при \(x_0 = 1.9\) та \(x_0 = 2.1\) і візуалізуйте сепаратрису при \(x = 2.0\).</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Allee, W. C. (1938). <em>The Social Life of Animals</em>. W. W. Norton & Co.</li>
+  </ul>
+
+  <h3>7. Динаміка пухлинного росту Gompertz</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = -r x \ln\left(\frac{x}{K}\right) \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(r = 0.4\), \(K = 8.0\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Порівняйте з логістичною моделлю: модель Gompertz плавно сповільнюється, оскільки \(x \to K\), фіксуючи уповільнення проліферації неопластичних клітин.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Gompertz, B. (1825). <em>On the Nature of the Function Expressive of the Law of Human Mortality</em>. Phil. Trans. R. Soc., 115, 513-585.</li>
+  </ul>
+
+  <h3>8. Алометричне рівняння Von Bertalanffy</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <p>Моделює приріст маси через поверхневу асиміляцію порівняно з об'ємним метаболічним споживанням:</p>
+  <div class="math-block">\[ \frac{dx}{dt} = a x^{2/3} - b x \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(a = 1.2\), \(b = 0.4\). Максимальний асимптотичний розмір: \(x_\infty = (a/b)^3 = 27.0\).</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Von Bertalanffy, L. (1957). <em>Quantitative Laws in Metabolism and Growth</em>. Q. Rev. Biol., 32(3), 217-231.</li>
+  </ul>
+
+  <hr>
+
+  <h2>II. Фізика, Термодинаміка та Механіка</h2>
+
+  <h3>9. Закон охолодження Newton (Ізотермічне середовище)</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dT}{dt} = -k (T - T_a) \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(k = 0.3\), \(T_a = 20.0\) (температура навколишнього середовища).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Всі розв'язки експоненціально колапсують до горизонтальної асимптотичної прямої \(T = 20.0\).</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Newton, I. (1701). <em>Scala graduum Caloris</em>. Phil. Trans., 22, 824-829.</li>
+  </ul>
+
+  <h3>10. Охолодження з коливальною температурою середовища</h3>
+  <h4>Математичне формулювання та параметри</h4>
+    \[ \frac{dT}{dt} = -k \left\{ T - \left[ T_0 + A \sin(\omega t) \right] \right\} \]
+  <ul>
+    <li><b>Параметри:</b> \(k = 0.4\), \(T_0 = 20.0\), \(A = 8.0\), \(\omega = 0.5\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Спостерігайте теплову затримку фази та загасання амплітуди коливань тіла.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Boyce, W. E., & DiPrima, R. C. (2012). <em>Elementary Differential Equations</em>. Wiley.</li>
+  </ul>
+
+  <h3>11. Вільне падіння з лінійним опором Stokes</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dv}{dt} = g - \gamma v \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(g = 9.8\), \(\gamma = 0.5\). Термінальна швидкість: \(v_t = g/\gamma = 19.6\text{ m/s}\).</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Stokes, G. G. (1851). <em>On the Effect of the Internal Friction of Fluids on the Motion of Pendulums</em>. Trans. Camb. Phil. Soc., 9, 8-106.</li>
+  </ul>
+
+  <h3>12. Падіння з квадратичним аеродинамічним опором</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dv}{dt} = g - k v^2 \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(g = 9.8\), \(k = 0.05\). Термінальна швидкість: \(v_t = \sqrt{g/k} = 14.0\text{ m/s}\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Запустіть орбіти зі стану спокою (\(v_0 = 0\)) і на високих швидкостях (\(v_0 = 30\)), щоб візуалізувати асимптотичний атрактор.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Symon, K. R. (1971). <em>Mechanics</em> (3rd ed.). Addison-Wesley.</li>
+  </ul>
+
+  <h3>13. Спорожнення резервуару Torricelli</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dh}{dt} = -c \sqrt{h} \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(c = 0.4\). Висота досягає нуля точно за кінцевий час \(t_{\text{fim}} = 2\sqrt{h_0}/c\).</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Torricelli, E. (1644). <em>De motu gravium naturaliter descendentium</em>. Florença.</li>
+  </ul>
+
+  <h3>14. Електричне коло RL / RC із синусоїдальним збудженням</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} + a x = V_0 \cos(\omega t) \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(a = 1.0\), \(V_0 = 5.0\), \(\omega = 2.0\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Спостерігайте перехід від перехідного режиму до постійного вимушеного синусоїдального стану.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Nilsson, J. W., & Riedel, S. A. (2014). <em>Electric Circuits</em> (10th ed.). Pearson.</li>
+  </ul>
+
+  <h3>15. Ланцюг радіоактивного розпаду Bateman</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = \lambda_1 N_0 e^{-\lambda_1 t} - \lambda_2 x \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(\lambda_1 = 0.5\), \(N_0 = 100.0\), \(\lambda_2 = 0.2\).</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Bateman, H. (1910). <em>The Solution of a System of Differential Equations Occurring in the Theory of Radioactive Transformations</em>. Proc. Camb. Phil. Soc., 15, 423-427.</li>
+  </ul>
+
+  <hr>
+
+  <h2>III. Хімія та Кінетика реакцій</h2>
+
+  <h3>16. Оборотна хімічна реакція 1-го порядку</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = k_1 (A_0 - x) - k_2 x \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(k_1 = 0.6\), \(k_2 = 0.3\), \(A_0 = 10.0\). Точка динамічної рівноваги: \(x^* = \frac{k_1 A_0}{k_1 + k_2} = 6.67\).</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Atkins, P., & de Paula, J. (2014). <em>Physical Chemistry</em> (10th ed.). Oxford University Press.</li>
+  </ul>
+
+  <h3>17. Ізотермічна автокаталітична реакція</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = k x (A_0 - x) \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(k = 0.1\), \(A_0 = 10.0\). Утворений продукт діє як каталізатор для власної реакції.</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Epstein, I. R., & Pojman, J. A. (1998). <em>An Introduction to Nonlinear Chemical Dynamics</em>. Oxford University Press.</li>
+  </ul>
+
+  <h3>18. Резервуар для змішування з безперервним розведенням розчиненої речовини</h3>
+  <h4>Математичне формулювання та параметри</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = c_{in} q - \frac{q}{V} x \]</div>
+  <ul>
+    <li><b>Параметри:</b> \(c_{in} = 2.0\text{ g/L}\), \(q = 5.0\text{ L/min}\), \(V = 50.0\text{ L}\).</li>
+  </ul>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Zill, D. G. (2017). <em>A First Course in Differential Equations with Modeling Applications</em>. Cengage.</li>
+  </ul>
+
+  <hr>
+
+  <h2>IV. Геометрія, Сингулярності та Біфуркації</h2>
+
+  <h3>19. Лінійне рівняння з похилими ізоклінами та асимптотами</h3>
+  <h4>Математичне формулювання</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = t - x \]</div>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Ізокліна \(x' = 0\) - це пряма \(x = t\).</li>
+    <li>Пряма \(x(t) = t - 1\) є глобальною асимптотою, до якої збігаються всі розв'язки.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Simmons, G. F. (2016). <em>Differential Equations with Applications and Historical Notes</em>. CRC Press.</li>
+  </ul>
+
+  <h3>20. Рівняння Riccati з переходом режиму</h3>
+  <h4>Математичне формулювання</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = x^2 - t \]</div>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Крива нульового нахилу - це парабола \(t = x^2\).</li>
+    <li>Дослідіть вододіл між траєкторіями з вибухом за кінцевий час і тими, що плавно збігаються до \(-\sqrt{t}\).</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Polyanin, A. D., & Zaitsev, V. F. (2003). <em>Handbook of Exact Solutions for Ordinary Differential Equations</em>. CRC Press.</li>
+  </ul>
+
+  <h3>21. Нормальна форма біфуркації Сідло-Вузол</h3>
+  <h4>Математичне формулювання</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = \mu - x^2 \]</div>
+  <ul>
+    <li><b>Параметри:</b> Спробуйте \(\mu = 1.0\), \(\mu = 0\) і \(\mu = -1.0\).</li>
+  </ul>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>При \(\mu > 0\) виникають рівноваги при \(x = \pm \sqrt{\mu}\). При \(\mu = 0\) відбувається злиття сідло-вузол, а при \(\mu < 0\) рівноваги анігілюються.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Strogatz, S. H. (2015). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). Westview Press.</li>
+  </ul>
+
+  <h3>22. Рівняння з вибухом за кінцевий час (*Blow-up*)</h3>
+  <h4>Математичне формулювання</h4>
+  <div class="math-block">\[ \frac{dx}{dt} = 1 + x^2 \]</div>
+  <h4>Практичний посібник з дослідження</h4>
+  <ol>
+    <li>Загальний розв'язок - \(x(t) = \tan(t + c)\).</li>
+    <li>Зверніть увагу на періодичні вертикальні асимптоти, де орбіта досягає нескінченності за кінцевий час.</li>
+  </ol>
+  <h4>Концептуальне посилання</h4>
+  <ul class="ref-list">
+    <li>Hirsch, M. W., Smale, S., & Devaney, R. L. (2012). <em>Differential Equations, Dynamical Systems, and an Introduction to Chaos</em>. Academic Press.</li>
+  </ul>
+</template>
+<template id="guide-tpl-zh" data-guide-title="dfieldX — 微分方程模型教程指南">
+<h1>dfieldX — 一维常微分方程与方向场教程指南</h1>
+  <p>本指南介绍如何使用 <strong>dfieldX</strong> 探索一维常微分方程 <code>dx/dt = f(t, x)</code> 的定性行为与数值解。</p>
+
+  <h2>1. 方向场与初始条件</h2>
+  <div class="box">
+    <ul>
+      <li><strong>定义域与参数：</strong>在左侧面板设置 <code>t</code> 和 <code>x</code> 的范围，必要时声明参数（例如 <code>a=1.0, b=2.0</code>）。</li>
+      <li><strong>更新方向场：</strong>修改方程或参数后点击更新方向场，查看斜率场变化。</li>
+      <li><strong>绘制轨线：</strong>输入初始条件 <code>(t0, x0)</code> 并点击绘制，或直接在画布中点击任一点生成数值轨线。</li>
+    </ul>
+  </div>
+
+  <h2>2. 等倾线、平衡点与相图</h2>
+  <div class="box">
+    <ul>
+      <li><strong>等倾线（Isoclines）：</strong>查看满足 <code>f(t, x) = c</code> 的曲线，特别是零等倾线 <code>c = 0</code>（水平切线）。</li>
+      <li><strong>平衡点（Equilibria）：</strong>适用于自治方程 <code>dx/dt = f(x)</code>，帮助识别吸引子、排斥子与半稳定点。</li>
+      <li><strong>x' 对 x 相图：</strong>直观观察变化率 <code>x'</code> 随状态变量 <code>x</code> 的变化。</li>
+    </ul>
+  </div>
+
+  <h2>3. 模型库与图像导出</h2>
+  <div class="box">
+    <ul>
+      <li><strong>模型库：</strong>包含种群增长、逻辑斯蒂收获、阿利效应、冷却定律、电路、化学反应与分岔等经典模型。</li>
+      <li><strong>导出 PNG / SVG：</strong>支持深色、白色与透明背景，方便用于讲义、论文与 LaTeX 文档。</li>
+    </ul>
+  </div>
+</template>
+</div>
+<!-- --- guide-templates-end --- -->
+<!-- --- about-templates-start --- -->
+<div id="about-i18n-templates" hidden>
+<template id="about-tpl-pt">
+<p><strong>dfieldX v2.0</strong> reúne <strong>22 modelos clássicos</strong> de EDOs de 1ª ordem ($\frac{dx}{dt} = f(t, x)$), integrados com método adaptativo <strong>Dormand-Prince 5(4)</strong> em 11 idiomas.</p>
+<h4>Áreas dos Modelos</h4>
+<ul>
+  <li><strong>Biomatemática (8):</strong> Malthus, Verhulst, Colheita (Constante, por Esforço e Sazonal), Allee, Gompertz e Von Bertalanffy.</li>
+  <li><strong>Física (7):</strong> Newton (Resfriamento e Oscilante), Arrasto (Stokes e Quadrático), Torricelli, Circuito RL/RC e Cadeia de Bateman.</li>
+  <li><strong>Química (3):</strong> Reação Reversível, Autocatalítica e Tanque CSTR.</li>
+  <li><strong>Matemática & Dinâmica (4):</strong> Linear ($t - x$), Riccati ($x^2 - t$), Sela-Nó ($r + x^2$, bifurcações) e Blow-up ($1 + x^2$).</li>
+</ul>
+<h4>Controles e Análise</h4>
+<ul>
+  <li><strong>Trajetórias:</strong> clique com o <strong>botão esquerdo</strong> no campo ou informe $(t_0, x_0)$ e clique em <strong>Traçar</strong>.</li>
+  <li><strong>Navegação:</strong> arraste com o <strong>botão direito</strong> para mover a janela e use a <strong>roda do mouse</strong> para zoom centrado no cursor.</li>
+  <li><strong>Dinâmica e qualitativa:</strong> use <strong>Sliders</strong> em tempo real, <strong>Isóclinas</strong>, <strong>Equilíbrios</strong> e <strong>x' vs x</strong>.</li>
+</ul>
+<h4>Desempenho</h4>
+<ul>
+  <li><strong>DP5(4) adaptativo:</strong> ajusta o passo automaticamente e registra a condição de parada de cada ramo.</li>
+  <li><strong>Carga numérica:</strong> em expressões pesadas no navegador, o app sugere execução local via launcher Python.</li>
+</ul>
+</template>
+<template id="about-tpl-en">
+<p><strong>dfieldX v2.0</strong> brings together <strong>22 classic models</strong> of 1st-order ODEs ($\frac{dx}{dt} = f(t, x)$), integrated with the adaptive <strong>Dormand-Prince 5(4)</strong> method in 11 languages.</p>
+<h4>Model Areas</h4>
+<ul>
+  <li><strong>Biomathematics (8):</strong> Malthus, Verhulst, Harvesting (Constant, Effort, and Seasonal), Allee, Gompertz, and Von Bertalanffy.</li>
+  <li><strong>Physics (7):</strong> Newton (Cooling and Oscillating), Drag (Stokes and Quadratic), Torricelli, RL/RC Circuit, and Bateman Chain.</li>
+  <li><strong>Chemistry (3):</strong> Reversible Reaction, Autocatalytic Reaction, and CSTR Tank.</li>
+  <li><strong>Mathematics & Dynamics (4):</strong> Linear ($t - x$), Riccati ($x^2 - t$), Saddle-Node ($r + x^2$, bifurcations), and Blow-up ($1 + x^2$).</li>
+</ul>
+<h4>Controls & Analysis</h4>
+<ul>
+  <li><strong>Trajectories:</strong> <strong>left-click</strong> on the field or enter $(t_0, x_0)$ and click <strong>Plot</strong>.</li>
+  <li><strong>Navigation:</strong> <strong>right-drag</strong> to pan the window and use the <strong>mouse wheel</strong> to zoom around the cursor.</li>
+  <li><strong>Dynamics & qualitative:</strong> use real-time <strong>Sliders</strong>, <strong>Isoclines</strong>, <strong>Equilibria</strong>, and <strong>x' vs x</strong>.</li>
+</ul>
+<h4>Performance</h4>
+<ul>
+  <li><strong>Adaptive DP5(4):</strong> automatically adjusts step size and records each branch's stopping condition.</li>
+  <li><strong>Numerical load:</strong> for heavy expressions in the browser, the app suggests running locally via the Python launcher.</li>
+</ul>
+</template>
+<template id="about-tpl-es">
+<p><strong>dfieldX v2.0</strong> reúne <strong>22 modelos clásicos</strong> de EDO de 1.er orden ($\frac{dx}{dt} = f(t, x)$), integrados con el método adaptativo <strong>Dormand-Prince 5(4)</strong> en 11 idiomas.</p>
+<h4>Áreas de los Modelos</h4>
+<ul>
+  <li><strong>Biomatemática (8):</strong> Malthus, Verhulst, Cosecha (Constante, por Esfuerzo y Estacional), Allee, Gompertz y Von Bertalanffy.</li>
+  <li><strong>Física (7):</strong> Newton (Enfriamiento y Oscilante), Arrastre (Stokes y Cuadrático), Torricelli, Circuito RL/RC y Cadena de Bateman.</li>
+  <li><strong>Química (3):</strong> Reacción Reversible, Autocatalítica y Tanque CSTR.</li>
+  <li><strong>Matemática y Dinámica (4):</strong> Lineal ($t - x$), Riccati ($x^2 - t$), Silla-Nodo ($r + x^2$, bifurcaciones) y Blow-up ($1 + x^2$).</li>
+</ul>
+<h4>Controles y Análisis</h4>
+<ul>
+  <li><strong>Trayectorias:</strong> haz <strong>clic izquierdo</strong> en el campo o ingresa $(t_0, x_0)$ y pulsa <strong>Trazar</strong>.</li>
+  <li><strong>Navegación:</strong> arrastra con el <strong>botón derecho</strong> para desplazar la ventana y usa la <strong>rueda del ratón</strong> para hacer zoom centrado en el cursor.</li>
+  <li><strong>Dinámica y cualitativa:</strong> usa <strong>Deslizadores</strong> en tiempo real, <strong>Isoclinas</strong>, <strong>Equilibrios</strong> y <strong>x' vs x</strong>.</li>
+</ul>
+<h4>Rendimiento</h4>
+<ul>
+  <li><strong>DP5(4) adaptativo:</strong> ajusta el paso automáticamente y registra la condición de parada de cada rama.</li>
+  <li><strong>Carga numérica:</strong> en expresiones exigentes en el navegador, la app sugiere ejecución local mediante el lanzador Python.</li>
+</ul>
+</template>
+<template id="about-tpl-fr">
+<p><strong>dfieldX v2.0</strong> réunit <strong>22 modèles classiques</strong> d'EDO du 1er ordre ($\frac{dx}{dt} = f(t, x)$), intégrés avec la méthode adaptative <strong>Dormand-Prince 5(4)</strong> en 11 langues.</p>
+<h4>Domaines des Modèles</h4>
+<ul>
+  <li><strong>Biomathématiques (8) :</strong> Malthus, Verhulst, Récolte (Constante, par Effort et Saisonnière), Allee, Gompertz et Von Bertalanffy.</li>
+  <li><strong>Physique (7) :</strong> Newton (Refroidissement et Oscillant), Traînée (Stokes et Quadratique), Torricelli, Circuit RL/RC et Chaîne de Bateman.</li>
+  <li><strong>Chimie (3) :</strong> Réaction Réversible, Autocatalytique et Réacteur CSTR.</li>
+  <li><strong>Mathématiques & Dynamique (4) :</strong> Linéaire ($t - x$), Riccati ($x^2 - t$), Col-Nœud ($r + x^2$, bifurcations) et Explosion ($1 + x^2$).</li>
+</ul>
+<h4>Contrôles et Analyse</h4>
+<ul>
+  <li><strong>Trajectoires :</strong> faites un <strong>clic gauche</strong> sur le champ ou saisissez $(t_0, x_0)$ puis cliquez sur <strong>Tracer</strong>.</li>
+  <li><strong>Navigation :</strong> faites glisser avec le <strong>bouton droit</strong> pour déplacer la fenêtre et utilisez la <strong>molette</strong> pour zoomer sur le curseur.</li>
+  <li><strong>Dynamique et qualitative :</strong> utilisez les <strong>Curseurs</strong> en temps réel, les <strong>Isoclines</strong>, les <strong>Équilibres</strong> et <strong>x' vs x</strong>.</li>
+</ul>
+<h4>Performance</h4>
+<ul>
+  <li><strong>DP5(4) adaptatif :</strong> ajuste le pas automatiquement et enregistre la condition d'arrêt de chaque branche.</li>
+  <li><strong>Charge numérique :</strong> pour les expressions lourdes dans le navigateur, l'application suggère l'exécution locale via le lanceur Python.</li>
+</ul>
+</template>
+<template id="about-tpl-de">
+<p><strong>dfieldX v2.0</strong> vereint <strong>22 klassische Modelle</strong> gewöhnlicher Differentialgleichungen 1. Ordnung ($\frac{dx}{dt} = f(t, x)$), integriert mit dem adaptiven <strong>Dormand-Prince-5(4)</strong>-Verfahren in 11 Sprachen.</p>
+<h4>Modellbereiche</h4>
+<ul>
+  <li><strong>Biomathematik (8):</strong> Malthus, Verhulst, Ernte (Konstant, Aufwand und Saisonal), Allee, Gompertz und Von Bertalanffy.</li>
+  <li><strong>Physik (7):</strong> Newton (Abkühlung und Oszillierend), Widerstand (Stokes und Quadratisch), Torricelli, RL/RC-Schaltkreis und Bateman-Kette.</li>
+  <li><strong>Chemie (3):</strong> Reversible Reaktion, Autokatalytische Reaktion und CSTR-Tank.</li>
+  <li><strong>Mathematik & Dynamik (4):</strong> Linear ($t - x$), Riccati ($x^2 - t$), Sattel-Knoten ($r + x^2$, Bifurkationen) und Blow-up ($1 + x^2$).</li>
+</ul>
+<h4>Steuerung & Analyse</h4>
+<ul>
+  <li><strong>Trajektorien:</strong> <strong>Linksklick</strong> ins Feld oder $(t_0, x_0)$ eingeben und auf <strong>Zeichnen</strong> klicken.</li>
+  <li><strong>Navigation:</strong> mit der <strong>rechten Maustaste</strong> verschieben und mit dem <strong>Mausrad</strong> am Cursor zoomen.</li>
+  <li><strong>Dynamik & qualitativ:</strong> Echtzeit-<strong>Schieberegler</strong>, <strong>Isoklinen</strong>, <strong>Gleichgewichte</strong> und <strong>x' vs x</strong> nutzen.</li>
+</ul>
+<h4>Leistung</h4>
+<ul>
+  <li><strong>Adaptives DP5(4):</strong> passt die Schrittweite automatisch an und protokolliert die Abbruchbedingung jedes Zweigs.</li>
+  <li><strong>Numerische Last:</strong> bei rechenintensiven Ausdrücken im Browser schlägt die App den lokalen Start per Python-Launcher vor.</li>
+</ul>
+</template>
+<template id="about-tpl-it">
+<p><strong>dfieldX v2.0</strong> raccoglie <strong>22 modelli classici</strong> di EDO del 1º ordine ($\frac{dx}{dt} = f(t, x)$), integrati con il metodo adattativo <strong>Dormand-Prince 5(4)</strong> in 11 lingue.</p>
+<h4>Aree dei Modelli</h4>
+<ul>
+  <li><strong>Biomatematica (8):</strong> Malthus, Verhulst, Prelievo (Costante, per Sforzo e Stagionale), Allee, Gompertz e Von Bertalanffy.</li>
+  <li><strong>Fisica (7):</strong> Newton (Raffreddamento e Oscillante), Attrito (Stokes e Quadratico), Torricelli, Circuito RL/RC e Catena di Bateman.</li>
+  <li><strong>Chimica (3):</strong> Reazione Reversibile, Autocatalitica e Serbatoio CSTR.</li>
+  <li><strong>Matematica & Dinamica (4):</strong> Lineare ($t - x$), Riccati ($x^2 - t$), Sella-Nodo ($r + x^2$, biforcazioni) e Blow-up ($1 + x^2$).</li>
+</ul>
+<h4>Controlli e Analisi</h4>
+<ul>
+  <li><strong>Traiettorie:</strong> fai <strong>clic sinistro</strong> sul campo oppure inserisci $(t_0, x_0)$ e clicca su <strong>Traccia</strong>.</li>
+  <li><strong>Navigazione:</strong> trascina con il <strong>tasto destro</strong> per spostare la finestra e usa la <strong>rotella del mouse</strong> per lo zoom sul cursore.</li>
+  <li><strong>Dinamica e qualitativa:</strong> usa <strong>Slider</strong> in tempo reale, <strong>Isocline</strong>, <strong>Equilibri</strong> e <strong>x' vs x</strong>.</li>
+</ul>
+<h4>Prestazioni</h4>
+<ul>
+  <li><strong>DP5(4) adattativo:</strong> regola automaticamente il passo e registra la condizione di arresto di ogni ramo.</li>
+  <li><strong>Carico numerico:</strong> per espressioni pesanti nel browser, l'app suggerisce l'esecuzione locale tramite launcher Python.</li>
+</ul>
+</template>
+<template id="about-tpl-ru">
+<p><strong>dfieldX v2.0</strong> объединяет <strong>22 классические модели</strong> ОДУ 1-го порядка ($\frac{dx}{dt} = f(t, x)$), интегрируемые адаптивным методом <strong>Дорманда — Принса 5(4)</strong> на 11 языках.</p>
+<h4>Области моделей</h4>
+<ul>
+  <li><strong>Биоматематика (8):</strong> Мальтус, Ферхюльст, сбор (постоянный, по усилию и сезонный), Олли, Гомперц и фон Берталанфи.</li>
+  <li><strong>Физика (7):</strong> Ньютон (охлаждение и осциллирующий), сопротивление (Стокса и квадратичное), Торричелли, цепь RL/RC и цепочка Бейтмана.</li>
+  <li><strong>Химия (3):</strong> обратимая реакция, автокаталитическая реакция и реактор CSTR.</li>
+  <li><strong>Математика и динамика (4):</strong> линейная ($t - x$), Риккати ($x^2 - t$), седло-узел ($r + x^2$, бифуркации) и взрыв ($1 + x^2$).</li>
+</ul>
+<h4>Управление и анализ</h4>
+<ul>
+  <li><strong>Траектории:</strong> <strong>левый клик</strong> по полю или ввод $(t_0, x_0)$ и нажатие кнопки построения.</li>
+  <li><strong>Навигация:</strong> перетаскивание <strong>правой кнопкой</strong> для сдвига и <strong>колесо мыши</strong> для масштабирования у курсора.</li>
+  <li><strong>Динамика и качественный анализ:</strong> <strong>ползунки</strong> в реальном времени, <strong>изоклины</strong>, <strong>равновесия</strong> и <strong>x' от x</strong>.</li>
+</ul>
+<h4>Производительность</h4>
+<ul>
+  <li><strong>Адаптивный DP5(4):</strong> автоматически выбирает шаг и фиксирует условие остановки каждой ветви.</li>
+  <li><strong>Вычислительная нагрузка:</strong> для тяжёлых выражений в браузере приложение предлагает локальный запуск через Python.</li>
+</ul>
+</template>
+<template id="about-tpl-bg">
+<p><strong>dfieldX v2.0</strong> обединява <strong>22 класически модела</strong> на ОДУ от 1-ви ред ($\frac{dx}{dt} = f(t, x)$), интегрирани с адаптивния метод <strong>Dormand-Prince 5(4)</strong> на 11 езика.</p>
+<h4>Области на моделите</h4>
+<ul>
+  <li><strong>Биоматематика (8):</strong> Малтус, Ферхюлст, улов (постоянен, по усилие и сезонен), Али, Гомперц и фон Берталанфи.</li>
+  <li><strong>Физика (7):</strong> Нютон (охлаждане и осцилиращ), съпротивление (Стокс и квадратично), Торичели, верига RL/RC и верига на Бейтман.</li>
+  <li><strong>Химия (3):</strong> обратима реакция, автокаталитична реакция и реактор CSTR.</li>
+  <li><strong>Математика и динамика (4):</strong> линейна ($t - x$), Рикати ($x^2 - t$), седло-възел ($r + x^2$, бифуркации) и взрив ($1 + x^2$).</li>
+</ul>
+<h4>Управление и анализ</h4>
+<ul>
+  <li><strong>Траектории:</strong> <strong>ляв клик</strong> върху полето или въвеждане на $(t_0, x_0)$ и бутон за чертаене.</li>
+  <li><strong>Навигация:</strong> плъзгане с <strong>десен бутон</strong> за преместване и <strong>колелце на мишката</strong> за мащабиране около курсора.</li>
+  <li><strong>Динамика и качествен анализ:</strong> <strong>плъзгачи</strong> в реално време, <strong>изоклини</strong>, <strong>равновесия</strong> и <strong>x' спрямо x</strong>.</li>
+</ul>
+<h4>Производителност</h4>
+<ul>
+  <li><strong>Адаптивен DP5(4):</strong> автоматично регулира стъпката и записва условието за спиране на всеки клон.</li>
+  <li><strong>Изчислително натоварване:</strong> при тежки изрази в браузъра приложението предлага локално стартиране чрез Python.</li>
+</ul>
+</template>
+<template id="about-tpl-uk">
+<p><strong>dfieldX v2.0</strong> об’єднує <strong>22 класичні моделі</strong> ЗДР 1-го порядку ($\frac{dx}{dt} = f(t, x)$), інтегровані адаптивним методом <strong>Дорманда — Прінса 5(4)</strong> 11 мовами.</p>
+<h4>Галузі моделей</h4>
+<ul>
+  <li><strong>Біоматематика (8):</strong> Мальтус, Ферхюльст, видобуток (постійний, за зусиллям і сезонний), Оллі, Гомперц і фон Берталанфі.</li>
+  <li><strong>Фізика (7):</strong> Ньютон (охолодження та осцилюючий), опір (Стокса і квадратичний), Торрічеллі, коло RL/RC і ланцюг Бейтмана.</li>
+  <li><strong>Хімія (3):</strong> оборотна реакція, автокаталітична реакція і реактор CSTR.</li>
+  <li><strong>Математика і динаміка (4):</strong> лінійна ($t - x$), Ріккаті ($x^2 - t$), сідло-вузол ($r + x^2$, біфуркації) та вибух ($1 + x^2$).</li>
+</ul>
+<h4>Керування та аналіз</h4>
+<ul>
+  <li><strong>Траєкторії:</strong> <strong>лівий клік</strong> по полю або введення $(t_0, x_0)$ і кнопка побудови.</li>
+  <li><strong>Навігація:</strong> перетягування <strong>правою кнопкою</strong> для зсуву та <strong>колесо миші</strong> для масштабування біля курсора.</li>
+  <li><strong>Динаміка та якісний аналіз:</strong> <strong>повзунки</strong> в реальному часі, <strong>ізокліни</strong>, <strong>рівноваги</strong> та <strong>x' від x</strong>.</li>
+</ul>
+<h4>Продуктивність</h4>
+<ul>
+  <li><strong>Адаптивний DP5(4):</strong> автоматично регулює крок і фіксує умову зупинки кожної гілки.</li>
+  <li><strong>Обчислювальне навантаження:</strong> для важких виразів у браузері застосунок пропонує локальний запуск через Python.</li>
+</ul>
+</template>
+<template id="about-tpl-ja">
+<p><strong>dfieldX v2.0</strong> は 1 階常微分方程式（$\frac{dx}{dt} = f(t, x)$）の<strong>代表的な 22 モデル</strong>を収録し、適応型 <strong>Dormand-Prince 5(4)</strong> 法により 11 言語で計算・表示します。</p>
+<h4>モデルの分野</h4>
+<ul>
+  <li><strong>数理生物学 (8):</strong> マルサス、フェルフルスト、収穫（一定・努力・季節変動）、アリー効果、ゴンペルツ、フォン・ベルタランフィ。</li>
+  <li><strong>物理学 (7):</strong> ニュートン（冷却・振動）、抵抗（ストークス・2 次抵抗）、トリチェリ、RL/RC 回路、ベイトマン連鎖。</li>
+  <li><strong>化学 (3):</strong> 可逆反応、自己触媒反応、CSTR 槽。</li>
+  <li><strong>数学・力学 (4):</strong> 線形 ($t - x$)、リッカチ ($x^2 - t$)、サドルノード ($r + x^2$、分岐)、爆発 ($1 + x^2$)。</li>
+</ul>
+<h4>操作と解析</h4>
+<ul>
+  <li><strong>解曲線:</strong> 方向場上で<strong>左クリック</strong>するか、$(t_0, x_0)$ を入力して描画を実行します。</li>
+  <li><strong>ナビゲーション:</strong> <strong>右ドラッグ</strong>で移動し、<strong>マウスホイール</strong>でカーソル中心に拡大・縮小します。</li>
+  <li><strong>力学・定性解析:</strong> リアルタイムの<strong>スライダー</strong>、<strong>等傾線</strong>、<strong>平衡点</strong>、<strong>x' 対 x</strong> を活用できます。</li>
+</ul>
+<h4>パフォーマンス</h4>
+<ul>
+  <li><strong>適応型 DP5(4):</strong> 刻み幅を自動調整し、各分岐の停止条件を記録します。</li>
+  <li><strong>計算負荷:</strong> ブラウザ上で負荷が高い式では、Python ランチャーによるローカル実行を案内します。</li>
+</ul>
+</template>
+<template id="about-tpl-zh">
+<p><strong>dfieldX v2.0</strong> 汇集了 <strong>22 个经典</strong>一阶常微分方程模型（$\frac{dx}{dt} = f(t, x)$），采用自适应 <strong>Dormand-Prince 5(4)</strong> 方法求解，支持 11 种语言。</p>
+<h4>模型领域</h4>
+<ul>
+  <li><strong>生物数学 (8):</strong> 马尔萨斯、费尔许尔斯特、捕捞（恒定、按努力与季节性）、阿利效应、冈珀茨、冯·贝塔朗菲。</li>
+  <li><strong>物理学 (7):</strong> 牛顿（冷却与振荡）、阻力（斯托克斯与二次阻力）、托里拆利、RL/RC 电路、贝特曼链。</li>
+  <li><strong>化学 (3):</strong> 可逆反应、自催化反应、CSTR 反应釜。</li>
+  <li><strong>数学与动力系统 (4):</strong> 线性 ($t - x$)、黎卡提 ($x^2 - t$)、鞍结 ($r + x^2$，分岔) 与爆破 ($1 + x^2$)。</li>
+</ul>
+<h4>操作与分析</h4>
+<ul>
+  <li><strong>轨线:</strong> 在方向场中<strong>左键点击</strong>，或输入 $(t_0, x_0)$ 后点击绘制。</li>
+  <li><strong>导航:</strong> 按住<strong>右键拖动</strong>平移窗口，使用<strong>鼠标滚轮</strong>以光标为中心缩放。</li>
+  <li><strong>动态与定性分析:</strong> 使用实时<strong>滑块</strong>、<strong>等倾线</strong>、<strong>平衡点</strong>和 <strong>x' 与 x</strong> 视图。</li>
+</ul>
+<h4>性能</h4>
+<ul>
+  <li><strong>自适应 DP5(4):</strong> 自动调整步长并记录每条分支的终止条件。</li>
+  <li><strong>计算负载:</strong> 对于浏览器中计算量较大的表达式，应用会建议使用 Python 启动器在本地运行。</li>
+</ul>
+</template>
+</div>
+<!-- --- about-templates-end --- -->
+</body>
+</html>

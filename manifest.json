@@ -1,0 +1,26 @@
+{
+  "name": "dfieldX v2.0 — Campo de Direções e EDOs",
+  "short_name": "dfieldX v2.0",
+  "description": "Explorador interativo de campos de direções, isóclinas, equilíbrios e soluções de EDOs de 1ª ordem (DMAT-UFPR).",
+  "version": "2.0 (2026)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e131d",
+  "theme_color": "#141b29",
+  "icons": [
+    {
+      "src": "./icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
