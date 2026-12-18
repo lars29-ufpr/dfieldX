@@ -6,3 +6,10 @@ target/
 .vscode/
 .DS_Store
 *.log
+
+__pycache__/
+*.py[cod]
+*.bak
+*.bak2
+*.bak_*
+backup_aistudio_*/
