@@ -896,3 +896,24 @@ button:active {
   font-size: 1.04em;
 }
 /* --- katex-guide-end --- */
+
+/* Scroll único e barra escura no Guia Didático */
+dialog#dialog-guide.modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  overflow: hidden;
+  color-scheme: dark;
+}
+dialog#dialog-guide .modal-header {
+  flex: 0 0 auto;
+}
+dialog#dialog-guide .guide-scroll-body.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  color-scheme: dark;
+}
