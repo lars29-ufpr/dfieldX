@@ -49,6 +49,7 @@ const APP_VERSION = '2.0 (2026)';
 // js/app.js — Aplicação principal do dfieldX v2.0 · 2.0 (2026)
 
 import { SUPPORTED_LOCALES, I18nManager } from './i18n.js';
+import { resolvePresetDisplay } from './presets-i18n.js';
 import { ComputeWorkerPool } from './compute-pool.js';
 import { isEffectivelyAutonomous } from './analysis-1d.js';
 
@@ -853,7 +854,7 @@ function getGalleryModels() {
     const arr = [
       `user_${idx}`,
       m.name || `Modelo ${idx + 1}`,
-      'Meus Modelos',
+      (i18n?.t ? i18n.t('gallery.cat.custom') : 'Meus Modelos'),
       m.tVar || 't',
       m.xVar || 'x',
       m.expr || '',
@@ -879,7 +880,11 @@ function populateGallery() {
 
   for (const ex of getGalleryModels()) {
     const [, name, cat, tVar, xVar, expr, paramsStr, t0, t1, x0, x1] = ex;
-    const catNorm = normalizeGalleryText(cat);
+    const isCustom = typeof ex.__userIndex === 'number';
+    const { name: displayName, category: displayCat } = isCustom
+      ? { name, category: cat }
+      : resolvePresetDisplay(ex, i18n);
+    const catNorm = normalizeGalleryText(displayCat);
 
     if (areaNorm !== 'all') {
       const catTokens = catNorm.split(/[^a-z0-9]+/).filter(Boolean);
@@ -892,7 +897,7 @@ function populateGallery() {
     }
 
     if (qNorm) {
-      const hay = normalizeGalleryText(`${name} ${cat} d${xVar}/d${tVar} ${expr} ${paramsStr || ''}`);
+      const hay = normalizeGalleryText(`${displayName} ${displayCat} d${xVar}/d${tVar} ${expr} ${paramsStr || ''}`);
       if (!hay.includes(qNorm)) continue;
     }
 
@@ -900,9 +905,9 @@ function populateGallery() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'gallery-card';
-    btn.setAttribute('data-area', cat);
+    btn.setAttribute('data-area', displayCat);
     const isUserModel = typeof ex.__userIndex === 'number';
-    btn.innerHTML = `<strong>${name}</strong><code>d${xVar}/d${tVar} = ${expr}</code><small>${cat}${paramsStr ? ` · ${paramsStr}` : ''}${isUserModel ? ' · Botão direito para apagar' : ''}</small>`;
+    btn.innerHTML = `<strong>${displayName}</strong><code>d${xVar}/d${tVar} = ${expr}</code><small>${displayCat}${paramsStr ? ` · ${paramsStr}` : ''}${isUserModel ? ' · Botão direito para apagar' : ''}</small>`;
     if (isUserModel) {
       btn.addEventListener('contextmenu', (ev) => {
         ev.preventDefault();
