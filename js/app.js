@@ -1578,17 +1578,33 @@ init();
   const btnFontReset = document.getElementById('btn-font-reset');
   const btnFontInc = document.getElementById('btn-font-inc');
   const fontZoomLabel = document.getElementById('font-zoom-label');
+  const UI_SCALE_KEY = 'dfieldx_web_ui_scale';
+  const UI_SCALE_MIN = 0.8;
+  const UI_SCALE_MAX = 1.4;
+  const clampScale = (val) => Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, Math.round(val * 100) / 100));
 
   let uiScale = 1.0;
-  const applyScale = () => {
+  try {
+    const saved = parseFloat(localStorage.getItem(UI_SCALE_KEY));
+    if (Number.isFinite(saved)) uiScale = clampScale(saved);
+  } catch (_) {}
+
+  const applyScale = (shouldRender = true) => {
+    uiScale = clampScale(uiScale);
     document.documentElement.style.setProperty('--ui-scale', uiScale.toFixed(2));
     if (fontZoomLabel) fontZoomLabel.textContent = `${Math.round(uiScale * 100)}%`;
-    renderCanvas();
+    if (btnFontDec) btnFontDec.disabled = uiScale <= UI_SCALE_MIN + 1e-6;
+    if (btnFontInc) btnFontInc.disabled = uiScale >= UI_SCALE_MAX - 1e-6;
+    try {
+      localStorage.setItem(UI_SCALE_KEY, uiScale.toFixed(2));
+    } catch (_) {}
+    if (shouldRender && typeof renderCanvas === 'function') renderCanvas();
   };
+
 
   btnFontDec?.addEventListener('click', () => {
     uiScale = Math.max(0.8, uiScale - 0.1);
-    applyScale();
+    applyScale(false);
   });
   btnFontReset?.addEventListener('click', () => {
     uiScale = 1.0;
