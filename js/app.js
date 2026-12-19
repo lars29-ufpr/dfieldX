@@ -1342,8 +1342,23 @@ function renderSimpleLatexInGuide(container) {
   window.__katexLoadingPromise.then((ok) => {
     if (ok) applyKatex();
   });
+  // Converte *texto* simples em <em> fora de blocos matemáticos
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    const tag = n.parentElement?.tagName;
+    if (!tag || ['SCRIPT','STYLE','CODE','PRE','TEXTAREA'].includes(tag)) continue;
+    if (/\*[^*
+]+\*/.test(n.nodeValue)) nodes.push(n);
+  }
+  for (const t of nodes) {
+    const span = document.createElement('span');
+    span.innerHTML = t.nodeValue.replace(/\*([^ *][^*
+]*?[^ *])\*/g, '<em>$1</em>');
+    t.replaceWith(...span.childNodes);
+  }
 }
-
 function init() {
   for (const sel of els.localeSelects) {
     if (!sel) continue;
