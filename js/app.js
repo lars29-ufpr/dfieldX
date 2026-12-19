@@ -1349,13 +1349,11 @@ function renderSimpleLatexInGuide(container) {
   while ((n = walker.nextNode())) {
     const tag = n.parentElement?.tagName;
     if (!tag || ['SCRIPT','STYLE','CODE','PRE','TEXTAREA'].includes(tag)) continue;
-    if (/\*[^*
-]+\*/.test(n.nodeValue)) nodes.push(n);
+    if (/\*[^*\n]+\*/.test(n.nodeValue)) nodes.push(n);
   }
   for (const t of nodes) {
     const span = document.createElement('span');
-    span.innerHTML = t.nodeValue.replace(/\*([^ *][^*
-]*?[^ *])\*/g, '<em>$1</em>');
+    span.innerHTML = t.nodeValue.replace(/\*([^ *][^*\n]*?[^ *])\*/g, '<em>$1</em>');
     t.replaceWith(...span.childNodes);
   }
 }
