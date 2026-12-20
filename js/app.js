@@ -1551,6 +1551,87 @@ init();
   const btnTraceIc = document.getElementById('btn-trace-ic');
   const btnExportPng = document.getElementById('btn-export-png');
   const btnExportSvg = document.getElementById('btn-export-svg');
+  const btnExportCsv = document.getElementById('btn-export-csv');
+  const btnExportJson = document.getElementById('btn-export-json');
+
+  function collectTrajectoryRows() {
+    const rows = [];
+    const list = Array.isArray(state.trajectories) ? state.trajectories : [];
+    list.forEach((tr, idx) => {
+      const seedT = tr && tr.seed ? tr.seed.t0 : '';
+      const seedX = tr && tr.seed ? tr.seed.x0 : '';
+      for (const branch of ['backward', 'forward']) {
+        const arr = tr && tr[branch];
+        const reason = branch === 'forward' ? (tr?.forwardReason || '') : (tr?.backwardReason || '');
+        if (!arr || !arr.length) continue;
+        for (let i = 0; i + 1 < arr.length; i += 2) {
+          rows.push({
+            curve_id: idx + 1,
+            branch,
+            seed_t0: seedT,
+            seed_x0: seedX,
+            t: arr[i],
+            x: arr[i + 1],
+            stop_reason: reason,
+          });
+        }
+      }
+    });
+    return rows;
+  }
+
+  function triggerDownload(content, mime, filename) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  if (btnExportCsv) {
+    btnExportCsv.addEventListener('click', () => {
+      const rows = collectTrajectoryRows();
+      if (!rows.length) {
+        if (els.statusBar) els.statusBar.textContent = 'Nenhuma trajetória para exportar.';
+        return;
+      }
+      const header = 'curve_id,branch,seed_t0,seed_x0,t,x,stop_reason';
+      const lines = rows.map((r) =>
+        [r.curve_id, r.branch, r.seed_t0, r.seed_x0, r.t, r.x, JSON.stringify(String(r.stop_reason))].join(',')
+      );
+      triggerDownload('\uFEFF' + [header, ...lines].join('\n'), 'text/csv;charset=utf-8;', 'dfieldx-trajectories.csv');
+    });
+  }
+
+  if (btnExportJson) {
+    btnExportJson.addEventListener('click', () => {
+      const list = Array.isArray(state.trajectories) ? state.trajectories : [];
+      const rows = collectTrajectoryRows();
+      if (!rows.length) {
+        if (els.statusBar) els.statusBar.textContent = 'Nenhuma trajetória para exportar.';
+        return;
+      }
+      const payload = {
+        app: 'dfieldX',
+        version: '2.0',
+        exported_at: new Date().toISOString(),
+        trajectory_count: list.length,
+        trajectories: list.map((tr, idx) => ({
+          curve_id: idx + 1,
+          seed: tr?.seed || null,
+          color: tr?.color || null,
+          forwardReason: tr?.forwardReason || null,
+          backwardReason: tr?.backwardReason || null,
+        })),
+        points: rows,
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), 'application/json;charset=utf-8;', 'dfieldx-trajectories.json');
+    });
+  }
   const btnBgMode = document.getElementById('btn-bg-mode');
   const bgModes = [
     { id: 'black', label: 'Fundo: Preto' },
