@@ -3311,5 +3311,34 @@
 })();
 </script>
 
+
+<div id="x-orient-hint" role="status" aria-live="polite" style="display:none;position:fixed;left:0.75rem;right:0.75rem;bottom:4.2rem;z-index:9998;background:rgba(15,23,42,0.96);border:1px solid rgba(148,163,184,0.45);border-left:4px solid #4ade80;border-radius:10px;padding:0.65rem 0.85rem;color:#f8fafc;font-size:0.86rem;box-shadow:0 10px 25px rgba(0,0,0,0.45);align-items:center;justify-content:space-between;gap:0.75rem;">
+  <span>Para melhor leitura do campo de direções no celular, vire o aparelho na <strong>horizontal</strong>.</span>
+  <button type="button" id="x-orient-dismiss" aria-label="Dispensar aviso" style="background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.8rem;cursor:pointer;flex-shrink:0;">OK</button>
+</div>
+<script>
+(function () {
+  const hint = document.getElementById("x-orient-hint");
+  const btn = document.getElementById("x-orient-dismiss");
+  if (!hint || !btn) return;
+  const key = "x_orient_dismissed_dfieldx";
+  function syncHint() {
+    if (sessionStorage.getItem(key) === "1") {
+      hint.style.display = "none";
+      return;
+    }
+    const isPortraitPhone = window.matchMedia("(max-width: 768px) and (orientation: portrait)").matches;
+    hint.style.display = isPortraitPhone ? "flex" : "none";
+  }
+  btn.addEventListener("click", () => {
+    sessionStorage.setItem(key, "1");
+    hint.style.display = "none";
+  });
+  window.addEventListener("resize", syncHint);
+  window.addEventListener("orientationchange", syncHint);
+  syncHint();
+})();
+</script>
+
 </body>
 </html>
