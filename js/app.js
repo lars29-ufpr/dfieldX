@@ -2243,7 +2243,7 @@ ${(state.bgMode || 'black') === 'black'
 
       canvas.addEventListener('touchstart', (ev) => {
         if (!ev.touches || !ev.touches.length) return;
-        ev.preventDefault();
+        if (ev.touches.length >= 2) ev.preventDefault();
         tDidDrag = false;
         if (ev.touches.length === 1) {
           tMode = 'pan';
@@ -2272,7 +2272,7 @@ ${(state.bgMode || 'black') === 'black'
         if (ev.touches.length === 1 && tMode === 'pan') {
           const curX = ev.touches[0].clientX;
           const curY = ev.touches[0].clientY;
-          if (!tDidDrag && Math.hypot(curX - tOriginX, curY - tOriginY) < 8) return;
+          if (!tDidDrag && Math.hypot(curX - tOriginX, curY - tOriginY) < 12) return;
           tDidDrag = true;
           const dx = curX - tLastMidX;
           const dy = curY - tLastMidY;
