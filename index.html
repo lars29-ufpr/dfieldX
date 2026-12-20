@@ -3342,5 +3342,32 @@
 })();
 </script>
 
+<style id="dplane-rotate-lock">
+  #mobile-rotate-overlay { display: none; }
+  @media screen and (max-width: 768px) and (orientation: portrait) and (pointer: coarse) and (hover: none) {
+    body > *:not(#mobile-rotate-overlay) { display: none !important; }
+    #mobile-rotate-overlay {
+      display: flex !important;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      background: #0b0f17;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #mobile-rotate-overlay .rotate-icon { font-size: 36px; line-height: 1; }
+    #mobile-rotate-overlay .rotate-text { max-width: 320px; font-size: 16px; line-height: 1.45; }
+  }
+</style>
+<div id="mobile-rotate-overlay" role="dialog" aria-modal="true" aria-live="polite">
+  <div class="rotate-icon">↻</div>
+  <div class="rotate-text">Gire o celular para a horizontal (modo paisagem) para usar o simulador.</div>
+</div>
 </body>
 </html>
