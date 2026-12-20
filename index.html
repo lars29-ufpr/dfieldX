@@ -3277,16 +3277,39 @@
 </template>
 </div>
 <!-- --- about-templates-end --- -->
-<footer id="dfieldx-suite-footer" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);border-top:1px solid rgba(148,163,184,0.28);padding:0.55rem 1rem;display:flex;flex-wrap:wrap;gap:0.5rem 1rem;align-items:center;justify-content:space-between;font-size:0.85rem;color:#e2e8f0;">
-  <div>
-    <strong>dfieldX v2.0</strong> • DMAT • UFPR
+<footer id="dfieldx-suite-footer" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.95);backdrop-filter:blur(8px);border-top:1px solid rgba(148,163,184,0.35);padding:0.5rem 1rem;display:flex;flex-wrap:wrap;gap:0.65rem 1rem;align-items:center;justify-content:space-between;font-size:0.88rem;color:#f1f5f9;">
+  <div style="display:flex;align-items:center;gap:0.5rem;">
+    <strong>dfieldX v2.0</strong>
+    <span style="color:#94a3b8;">• Ecossistema de EDOs</span>
   </div>
-  <nav aria-label="Links institucionais" style="display:flex;flex-wrap:wrap;gap:0.9rem;align-items:center;">
-    <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" style="color:#4ade80;text-decoration:none;font-weight:600;">Suíte de EDOs ↗</a>
-    <a href="http://www.mat.ufpr.br/departamento/index.html" target="_blank" rel="noopener noreferrer" style="color:#c084fc;text-decoration:none;">DMAT-UFPR ↗</a>
-    <a href="https://ufpr.br/" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;">UFPR ↗</a>
+  <nav aria-label="Links institucionais" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+    <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.32rem 0.7rem;border-radius:8px;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.55);color:#4ade80;text-decoration:none;font-weight:600;">
+      <span>Suíte de EDOs ↗</span>
+    </a>
+    <a href="http://www.mat.ufpr.br/departamento/index.html" target="_blank" rel="noopener noreferrer" title="Departamento de Matemática (DMAT - UFPR)" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.25rem 0.65rem;border-radius:8px;background:#f8fafc;border:1px solid rgba(148,163,184,0.45);color:#0f172a;text-decoration:none;font-weight:600;">
+      <img src="assets/dmat.png" alt="DMAT-UFPR" style="height:24px;width:auto;display:block;object-fit:contain;">
+      <span>DMAT ↗</span>
+    </a>
+    <a href="https://ufpr.br/" target="_blank" rel="noopener noreferrer" title="Universidade Federal do Paraná (UFPR)" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.25rem 0.65rem;border-radius:8px;background:#f8fafc;border:1px solid rgba(148,163,184,0.45);color:#0f172a;text-decoration:none;font-weight:600;">
+      <img src="assets/ufpr.jpg" alt="UFPR" style="height:24px;width:auto;display:block;object-fit:contain;">
+      <span>UFPR ↗</span>
+    </a>
   </nav>
 </footer>
+<script>
+(function () {
+  const footer = document.getElementById("dfieldx-suite-footer");
+  if (!footer) return;
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button, a");
+    if (!btn) return;
+    const txt = (btn.textContent || "").toLowerCase();
+    if (txt.includes("abrir campo") || txt.includes("direction field") || txt.includes("open")) {
+      footer.style.display = "none";
+    }
+  }, true);
+})();
+</script>
 
 </body>
 </html>
