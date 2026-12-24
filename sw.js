@@ -1,6 +1,6 @@
 // sw.js — Service Worker Network-First com limpeza de cache antigo (dfieldX v2.0 · 2.0 (2026))
 
-const CACHE_VERSION = 'dfieldx-v2.0-2026-01';
+const CACHE_VERSION = 'dfieldx-v2.0-2026-02';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   './js/app.js',
   './icons/icon-192x192.png',
   './icons/icon-512x512.png',
+  './icons/apple-touch-icon.png',
   './vendor/katex/katex.min.css',
   './vendor/katex/katex.min.js',
 ];

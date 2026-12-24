@@ -8,7 +8,8 @@
   <title>dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png" />
-  <link rel="apple-touch-icon" href="./icons/icon-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512x512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 <style>
@@ -39,9 +40,14 @@
     </header>
 
     <main class="lobby-card">
-      <p class="dept-line" data-i18n="app.dept">Departamento de Matemática (DMAT) — UFPR</p>
-      <h1 class="app-title">dfieldX <span class="title-ver">v2.0</span></h1>
-      <p class="author-line" data-i18n="app.author">Luiz Antonio Ribeiro de Santana</p>
+      <div class="lobby-brand-header">
+        <img class="lobby-app-icon" src="./icons/icon-192x192.png" alt="dfieldX" width="84" height="84" />
+        <div class="lobby-brand-text">
+          <p class="dept-line" data-i18n="app.dept">Departamento de Matemática (DMAT) — UFPR</p>
+          <h1 class="app-title">dfieldX <span class="title-ver">v2.0</span></h1>
+          <p class="author-line" data-i18n="app.author">Luiz Antonio Ribeiro de Santana</p>
+        </div>
+      </div>
       <p class="tribute-line" data-i18n="about.tribute_chiaccio">
         Em homenagem ao Prof. Ary Orozimbo Chiaccio, mestre e inspiração desde os meus tempos de Unicamp.
       </p>
@@ -67,7 +73,7 @@
   <div id="app-view" class="app-view" hidden>
     <header class="app-header">
       <div class="header-left">
-        <button id="btn-back-lobby" type="button" class="df-logo-btn" title="Voltar ao Lobby">D</button>
+        <button id="btn-back-lobby" type="button" class="df-logo-btn" title="Voltar ao Lobby"><img src="./icons/icon-192x192.png" alt="dfieldX" width="26" height="26" /></button>
         <span class="brand-compact"><span data-i18n="app.title">dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</span> <small>2.0 (2026)</small></span>
       </div>
       <div class="header-right">
