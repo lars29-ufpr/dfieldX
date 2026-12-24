@@ -363,8 +363,8 @@ function renderCanvas() {
   };
   drawGridAndTicks();
 
-  // Eixos principais t = 0 e x = 0 em ciano vibrante (#00bcd4)
-  ctx.strokeStyle = '#00bcd4';
+  // Eixos principais t = 0 e x = 0 em ciano vibrante (#00bcd4 / #0284c7 no claro)
+  ctx.strokeStyle = bgMode === 'white' ? '#0284c7' : '#00bcd4';
   ctx.lineWidth = 1.6;
   if (bounds.tMin <= 0 && bounds.tMax >= 0) {
     const [xAxisPx] = worldToCanvas(0, bounds.xMin, bounds, w, h);
@@ -382,7 +382,7 @@ function renderCanvas() {
   }
 
   const segs = state.fieldSegments;
-  ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)';
+  ctx.strokeStyle = bgMode === 'white' ? 'rgba(30, 41, 59, 0.65)' : 'rgba(203, 213, 225, 0.72)';
   ctx.lineWidth = 1.3;
   ctx.beginPath();
   for (let i = 0; i + 3 < segs.length; i += 4) {
@@ -403,7 +403,7 @@ function renderCanvas() {
   // Isóclina ativa
   if (els.chkShowIsocline.checked && state.isoclineCoords.length >= 4) {
     const iso = state.isoclineCoords;
-    ctx.strokeStyle = '#fbbf24';
+    ctx.strokeStyle = bgMode === 'white' ? '#d97706' : '#fbbf24';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     for (let i = 0; i + 3 < iso.length; i += 4) {
@@ -447,7 +447,7 @@ function renderCanvas() {
     const boxX = Math.max(8, w - textW - 18);
     const boxY = Math.max(6, Math.min(h - 22, pyEq - 18));
 
-    ctx.fillStyle = 'rgba(24, 27, 32, 0.88)';
+    ctx.fillStyle = bgMode === 'white' ? 'rgba(255, 255, 255, 0.92)' : 'rgba(24, 27, 32, 0.88)';
     ctx.fillRect(boxX - 4, boxY, textW + 8, 16);
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
@@ -811,6 +811,14 @@ function applyLocale(locale) {
   document.querySelectorAll('[data-i18n]').forEach((node) => {
     const key = node.getAttribute('data-i18n');
     node.textContent = i18n.t(key);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((node) => {
+    const key = node.getAttribute('data-i18n-title');
+    node.setAttribute('title', i18n.t(key));
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((node) => {
+    const key = node.getAttribute('data-i18n-aria');
+    node.setAttribute('aria-label', i18n.t(key));
   });
   if (typeof populateGallery === 'function') {
     populateGallery();
@@ -1652,6 +1660,53 @@ init();
     if (typeof renderCanvas === 'function') renderCanvas();
     else if (typeof scheduleRecompute === 'function') scheduleRecompute(true);
   });
+
+  // Alternador de tema Claro / Escuro compartilhado com o portal Suíte EDO
+  const SUITE_THEME_KEY = 'suite-edo-theme';
+  const applyUiTheme = (theme, { syncCanvas = true, persist = true } = {}) => {
+    const nextTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    if (persist) {
+      try {
+        localStorage.setItem(SUITE_THEME_KEY, nextTheme);
+      } catch (_) {}
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', nextTheme === 'light' ? '#f8fafc' : '#25282e');
+    }
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', nextTheme === 'light' ? 'true' : 'false');
+      const icon = btn.querySelector('.theme-icon');
+      if (icon) icon.textContent = nextTheme === 'light' ? '☾' : '☀';
+    });
+    if (syncCanvas) {
+      state.bgMode = nextTheme === 'light' ? 'white' : 'black';
+      syncBgButton();
+      if (typeof renderCanvas === 'function') renderCanvas();
+      else if (typeof scheduleRecompute === 'function') scheduleRecompute(true);
+    }
+    const phasePanelEl = document.getElementById('panel-phase');
+    try {
+      if (typeof renderPhaseLinePanel === 'function' && phasePanelEl && !phasePanelEl.hidden) {
+        renderPhaseLinePanel({ forceOpen: false });
+      }
+    } catch (_) {}
+  };
+
+  let initialUiTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  try {
+    const savedTheme = localStorage.getItem(SUITE_THEME_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') initialUiTheme = savedTheme;
+  } catch (_) {}
+  applyUiTheme(initialUiTheme, { syncCanvas: true, persist: false });
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyUiTheme(current === 'light' ? 'dark' : 'light', { syncCanvas: true, persist: true });
+    });
+  });
   const btnPhaseLine = document.getElementById('btn-phase-line');
   const panelPhase = document.getElementById('panel-phase');
   const cursorCoords = document.getElementById('cursor-coords');
@@ -1954,7 +2009,8 @@ ${(state.bgMode || 'black') === 'black'
       const ctx = phaseCanvas.getContext('2d');
       const pw = phaseCanvas.width;
       const ph = phaseCanvas.height;
-      ctx.fillStyle = '#181b20';
+      const isLightUi = document.documentElement.getAttribute('data-theme') === 'light';
+      ctx.fillStyle = isLightUi ? '#ffffff' : '#181b20';
       ctx.fillRect(0, 0, pw, ph);
 
       const samples = 220;
@@ -1971,7 +2027,7 @@ ${(state.bgMode || 'black') === 'black'
       if (viewXMin <= 0 && viewXMax >= 0) {
         const x0 = mapX(0);
         if (Number.isFinite(x0)) {
-          ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+          ctx.strokeStyle = isLightUi ? 'rgba(51, 65, 85, 0.45)' : 'rgba(203, 213, 225, 0.55)';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(x0, 0);
@@ -1984,7 +2040,7 @@ ${(state.bgMode || 'black') === 'black'
       let y0 = null;
       if (viewYMin <= 0 && viewYMax >= 0) {
         y0 = mapY(0);
-        ctx.strokeStyle = '#00bcd4';
+        ctx.strokeStyle = isLightUi ? '#0284c7' : '#00bcd4';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(0, y0);
@@ -1993,7 +2049,7 @@ ${(state.bgMode || 'black') === 'black'
       }
 
       // Curva x' = f(x)
-      ctx.strokeStyle = '#4ade80';
+      ctx.strokeStyle = isLightUi ? '#15803d' : '#4ade80';
       ctx.lineWidth = 2;
       ctx.beginPath();
       let started = false;

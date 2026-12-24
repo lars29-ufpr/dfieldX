@@ -90,6 +90,8 @@ const PT_BR = {
   'preset.21': 'Forma Normal Sela-Nó',
   'preset.22': 'Explosão em Tempo Finito (Blow-up)',
   'gallery.cat.custom': 'Personalizados',
+  'theme.toggle': 'Tema',
+  'theme.aria': 'Alternar tema claro / escuro',
 };
 
 const EN = {
@@ -156,6 +158,8 @@ const EN = {
   'preset.21': 'Saddle-Node Normal Form',
   'preset.22': 'Finite-Time Explosion (Blow-up)',
   'gallery.cat.custom': 'Custom Models',
+  'theme.toggle': 'Theme',
+  'theme.aria': 'Toggle light / dark theme',
 };
 
 function buildLocaleFromBase(base, overrides) {
@@ -227,6 +231,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Forma Normal Silla-Nodo',
     'preset.22': 'Explosión en Tiempo Finito (Blow-up)',
     'gallery.cat.custom': 'Modelos Personalizados',
+    'theme.toggle': 'Tema',
+    'theme.aria': 'Alternar tema claro / oscuro',
   }),
   fr: buildLocaleFromBase(EN, {
     'classic.sec_ode': 'EDO SCALAIRE 1D',
@@ -290,6 +296,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Forme Normale de Nœud-Col (Saddle-Node)',
     'preset.22': 'Explosion en Temps Fini (Blow-up)',
     'gallery.cat.custom': 'Modèles Personnalisés',
+    'theme.toggle': 'Thème',
+    'theme.aria': 'Basculer thème clair / sombre',
   }),
   ru: buildLocaleFromBase(EN, {
     'classic.sec_ode': 'СКАЛЯРНОЕ ОДУ 1D',
@@ -353,6 +361,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Нормальная форма седло-узловой бифуркации',
     'preset.22': 'Взрыв за конечное время (Blow-up)',
     'gallery.cat.custom': 'Пользовательские модели',
+    'theme.toggle': 'Тема',
+    'theme.aria': 'Переключить светлую / тёмную тему',
   }),
   bg: buildLocaleFromBase(EN, {
     'classic.sec_ode': 'СКАЛАРНО ОДУ 1D',
@@ -416,6 +426,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Нормална форма Седло-възел',
     'preset.22': 'Експлозия за крайно време (Blow-up)',
     'gallery.cat.custom': 'Персонализирани модели',
+    'theme.toggle': 'Тема',
+    'theme.aria': 'Превключване на светла / тъмна тема',
   }),
   uk: buildLocaleFromBase(EN, {
     'classic.sec_ode': 'СКАЛЯРНЕ ЗДР 1D',
@@ -479,6 +491,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Нормальна форма Сідло-вузол',
     'preset.22': 'Вибух за кінцевий час (Blow-up)',
     'gallery.cat.custom': 'Власні моделі',
+    'theme.toggle': 'Тема',
+    'theme.aria': 'Перемкнути світлу / темну тему',
   }),
   de: buildLocaleFromBase(EN, {
     'classic.sec_ode': 'SKALARE DGL 1D',
@@ -544,6 +558,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Sattelknoten-Normalform',
     'preset.22': 'Explosion in endlicher Zeit (Blow-up)',
     'gallery.cat.custom': 'Benutzerdefinierte Modelle',
+    'theme.toggle': 'Design',
+    'theme.aria': 'Helles / dunkles Design umschalten',
   }),
   it: buildLocaleFromBase(EN, {
     'classic.sec_ode': 'EDO SCALARE 1D',
@@ -607,6 +623,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'Forma Normale Sella-Nodo',
     'preset.22': 'Esplosione in Tempo Finito (Blow-up)',
     'gallery.cat.custom': 'Modelli Personalizzati',
+    'theme.toggle': 'Tema',
+    'theme.aria': 'Cambia tema chiaro / scuro',
   }),
   ja: buildLocaleFromBase(EN, {
     'classic.sec_ode': '1次元スカラー常微分方程式',
@@ -670,6 +688,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': 'サドルノード分岐標準形',
     'preset.22': '有限時間爆発（Blow-up）',
     'gallery.cat.custom': 'カスタムモデル',
+    'theme.toggle': 'テーマ',
+    'theme.aria': 'ライト / ダークテーマ切替',
   }),
   'zh-CN': buildLocaleFromBase(EN, {
     'classic.sec_ode': '一维标量常微分方程',
@@ -733,6 +753,8 @@ export const TRANSLATIONS = Object.freeze({
     'preset.21': '鞍结分岔标准型',
     'preset.22': '有限时间爆破（Blow-up）',
     'gallery.cat.custom': '自定义模型',
+    'theme.toggle': '主题',
+    'theme.aria': '切换浅色 / 深色主题',
   }),
 });
 

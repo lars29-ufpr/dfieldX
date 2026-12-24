@@ -1,11 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#25282e" />
   <meta name="description" content="dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D (DMAT-UFPR)." />
   <title>dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('suite-edo-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512x512.png" />
@@ -14,6 +24,7 @@
   <link rel="stylesheet" href="./css/styles.css" />
 <style>
   .guide-scroll-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; color-scheme: dark; line-height: 1.65; }
+  html[data-theme="light"] .guide-scroll-body { color-scheme: light; }
   .guide-scroll-body h1 { font-size: 1.35rem; margin-top: 0.25rem; }
   .guide-scroll-body h2 { font-size: 1.1rem; margin-top: 1.25rem; }
   .guide-scroll-body h3 { font-size: 1rem; margin-top: 0.9rem; }
@@ -31,6 +42,10 @@
     <header class="lobby-topbar">
       <span class="version-badge" data-i18n="app.version">2.0 (2026)</span>
       <div class="lobby-actions-top">
+        <button id="btn-theme-toggle-lobby" type="button" class="btn btn-neutral theme-toggle-btn" data-theme-toggle aria-pressed="false" aria-label="Alternar tema claro / escuro" title="Alternar tema claro / escuro" data-i18n-aria="theme.aria" data-i18n-title="theme.aria">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span data-i18n="theme.toggle">Tema</span>
+        </button>
         <label class="sr-only" for="locale-select">Idioma</label>
         <select id="locale-select" class="locale-select" aria-label="Idioma"></select>
         <button id="btn-install-pwa" type="button" class="btn btn-neutral" hidden data-i18n="lobby.install">
@@ -77,6 +92,10 @@
         <span class="brand-compact"><span data-i18n="app.title">dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</span> <small>2.0 (2026)</small></span>
       </div>
       <div class="header-right">
+        <button id="btn-theme-toggle-app" type="button" class="btn btn-neutral btn-xs theme-toggle-btn" data-theme-toggle aria-pressed="false" aria-label="Alternar tema claro / escuro" title="Alternar tema claro / escuro" data-i18n-aria="theme.aria" data-i18n-title="theme.aria">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span data-i18n="theme.toggle">Tema</span>
+        </button>
         <select id="locale-select-app" class="locale-select locale-select-sm" aria-label="Idioma"></select>
         <button id="btn-install-pwa-app" type="button" class="btn btn-neutral btn-xs" hidden data-i18n="lobby.install">
           Instalar PWA
