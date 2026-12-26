@@ -34,7 +34,7 @@
 <body>
   <!-- Aviso de rotação restrito a dispositivos móveis touch em retrato -->
   <div id="rotate-notice" class="rotate-notice" aria-hidden="true">
-    <span>↻ Gire o dispositivo para paisagem para ampliar o campo de direções.</span>
+    <span data-i18n="ui.rotate_notice">↻ Gire o dispositivo para paisagem para ampliar o campo de direções.</span>
   </div>
 
   <!-- Apresentação inicial / Lobby (2.0 (2026)) -->
@@ -88,7 +88,7 @@
   <div id="app-view" class="app-view" hidden>
     <header class="app-header">
       <div class="header-left">
-        <button id="btn-back-lobby" type="button" class="df-logo-btn" title="Voltar ao Lobby"><img src="./icons/icon-192x192.png" alt="dfieldX" width="26" height="26" /></button>
+        <button id="btn-back-lobby" type="button" class="df-logo-btn" title="Voltar ao Lobby" data-i18n-title="ui.back_lobby" data-i18n-aria="ui.back_lobby"><img src="./icons/icon-192x192.png" alt="dfieldX" width="26" height="26" /></button>
         <span class="brand-compact"><span data-i18n="app.title">dfieldX v2.0 — Campo de Direções e Análise de EDOs 1D</span> <small>2.0 (2026)</small></span>
       </div>
       <div class="header-right">
@@ -190,11 +190,11 @@
           <div class="sb-grid-2">
             <button id="btn-export-png" type="button" class="btn btn-neutral" data-i18n="classic.export_png">Exportar PNG</button>
             <button id="btn-export-svg" type="button" class="btn btn-neutral" data-i18n="classic.export_svg">Exportar SVG</button>
-            <button id="btn-export-csv" type="button" class="btn btn-neutral" title="Exportar trajetórias em CSV">Exportar CSV</button>
-            <button id="btn-export-json" type="button" class="btn btn-neutral" title="Exportar trajetórias em JSON">Exportar JSON</button>
+            <button id="btn-export-csv" type="button" class="btn btn-neutral" data-i18n="classic.export_csv" data-i18n-title="classic.export_csv_title" title="Exportar trajetórias em CSV">Exportar CSV</button>
+            <button id="btn-export-json" type="button" class="btn btn-neutral" data-i18n="classic.export_json" data-i18n-title="classic.export_json_title" title="Exportar trajetórias em JSON">Exportar JSON</button>
           </div>
 
-          <button id="btn-bg-mode" type="button" class="btn btn-neutral btn-full" title="Alternar fundo da tela e exportação (PNG/SVG)">Fundo: Preto</button>
+          <button id="btn-bg-mode" type="button" class="btn btn-neutral btn-full" data-i18n-title="bg.toggle_title" title="Alternar fundo da tela e exportação (PNG/SVG)">Fundo: Preto</button>
 </div>
       </aside>
 
@@ -220,7 +220,7 @@
           <aside id="panel-sliders" class="floating-panel panel-sliders" hidden>
             <div class="panel-header" data-drag-target="panel-sliders">
               <span data-i18n="toolbar.sliders">Sliders</span>
-              <button type="button" class="panel-close" data-close-panel="panel-sliders" aria-label="Fechar">×</button>
+              <button type="button" class="panel-close" data-close-panel="panel-sliders" aria-label="Fechar" data-i18n-aria="btn.close">×</button>
             </div>
             <div id="sliders-body" class="panel-body"></div>
           </aside>
@@ -229,19 +229,19 @@
           <aside id="panel-isoclines" class="floating-panel panel-isoclines" hidden>
             <div class="panel-header" data-drag-target="panel-isoclines">
               <span data-i18n="toolbar.isoclines">Isóclinas</span>
-              <button type="button" class="panel-close" data-close-panel="panel-isoclines" aria-label="Fechar">×</button>
+              <button type="button" class="panel-close" data-close-panel="panel-isoclines" aria-label="Fechar" data-i18n-aria="btn.close">×</button>
             </div>
             <div class="panel-body">
               <label class="inline-check">
                 <input id="chk-show-isocline" type="checkbox" />
-                <span>Exibir isóclina f(t, x) = c</span>
+                <span data-i18n="isocline.show">Exibir isóclina f(t, x) = c</span>
               </label>
               <label class="inline-check">
                 <input id="chk-lock-zero" type="checkbox" />
-                <span>Travar isóclina zero (c = 0)</span>
+                <span data-i18n="isocline.lock_zero">Travar isóclina zero (c = 0)</span>
               </label>
               <div class="slider-row">
-                <label for="isocline-c">Inclinação c: <strong id="isocline-c-val">0.00</strong></label>
+                <label for="isocline-c"><span data-i18n="isocline.slope">Inclinação c:</span> <strong id="isocline-c-val">0.00</strong></label>
                 <input id="isocline-c" type="range" min="-10" max="10" step="0.1" value="0" />
               </div>
             </div>
@@ -250,12 +250,12 @@
           <!-- Painel flutuante: Linha de fase x' vs x -->
           <aside id="panel-phase" class="floating-panel panel-phase" hidden>
             <div class="panel-header" data-drag-target="panel-phase">
-              <span>Retrato de Fase 1D: x' vs x</span>
-              <button type="button" class="panel-close" data-close-panel="panel-phase" aria-label="Fechar">×</button>
+              <span data-i18n="phase.title">Retrato de Fase 1D: x' vs x</span>
+              <button type="button" class="panel-close" data-close-panel="panel-phase" aria-label="Fechar" data-i18n-aria="btn.close">×</button>
             </div>
             <div class="panel-body">
               <canvas id="phase-canvas" width="320" height="190"></canvas>
-              <p class="phase-hint">Avaliado em t = tₘᵢₙ para equações autônomas ou corte instantâneo.</p>
+              <p class="phase-hint" data-i18n="phase.hint">Avaliado em t = tₘᵢₙ para equações autônomas ou corte instantâneo.</p>
             </div>
           </aside>
         </div>
@@ -264,12 +264,12 @@
 
     <!-- Barra de status inferior clássica -->
     <footer class="classic-footer">
-      <div id="status-bar" class="status-text">Campo de direções atualizado com sucesso.</div>
+      <div id="status-bar" class="status-text" data-i18n="status.ready">Campo de direções atualizado com sucesso.</div>
       <div class="footer-right">
-        <div class="font-controls" role="group" aria-label="Tamanho da interface">
-          <button id="btn-font-dec" type="button" class="font-btn" title="Diminuir fonte">A-</button>
-          <button id="btn-font-reset" type="button" class="font-btn" title="Fonte padrão">A</button>
-          <button id="btn-font-inc" type="button" class="font-btn" title="Aumentar fonte">A+</button>
+        <div class="font-controls" role="group" aria-label="Tamanho da interface" data-i18n-aria="ui.font_size_group">
+          <button id="btn-font-dec" type="button" class="font-btn" title="Diminuir fonte" data-i18n-title="ui.font_dec">A-</button>
+          <button id="btn-font-reset" type="button" class="font-btn" title="Fonte padrão" data-i18n-title="ui.font_reset">A</button>
+          <button id="btn-font-inc" type="button" class="font-btn" title="Aumentar fonte" data-i18n-title="ui.font_inc">A+</button>
           <span id="font-zoom-label" class="zoom-label">100%</span>
         </div>
         <div id="cursor-coords" class="cursor-coords">t: 0.000 | x: 0.000</div>
@@ -655,22 +655,24 @@
     </div>
     <div id="gallery-toolbar" class="gallery-toolbar">
       <div id="gallery-filters" class="gallery-filters" role="group" aria-label="Filtrar por área">
-        <button type="button" class="btn btn-xs gallery-filter-btn is-active" data-area="all">Todos</button>
-        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Biomatemática">Biomatemática</button>
-        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Física">Física</button>
-        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Química">Química</button>
-        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Matemática">Matemática</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn is-active" data-area="all" data-i18n="gallery.filter_all">Todos</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Biomatemática" data-i18n="cat.biomathematics">Biomatemática</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Física" data-i18n="cat.physics">Física</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Química" data-i18n="cat.chemistry">Química</button>
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Matemática" data-i18n="cat.mathematics">Matemática</button>
       </div>
       <div class="gallery-filters" role="group" aria-label="Modelos do usuário">
-        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Meus Modelos">Meus Modelos</button>
-        <input id="user-model-name" type="text" class="gallery-search" style="max-width:150px;padding:4px 8px;font-size:12px" placeholder="Nome do modelo..." aria-label="Nome do modelo" /><button id="btn-save-user-model" type="button" class="btn btn-xs btn-green">+ Salvar Atual</button><button id="btn-export-user-models" type="button" class="btn btn-xs btn-neutral" title="Exportar Meus Modelos em JSON">Exportar JSON</button><button id="btn-import-user-models" type="button" class="btn btn-xs btn-neutral" title="Importar modelos de arquivo JSON">Importar JSON</button><input id="file-import-user-models" type="file" accept=".json,application/json" style="display:none" />
+        <button type="button" class="btn btn-xs gallery-filter-btn" data-area="Meus Modelos" data-i18n="gallery.cat.custom">Meus Modelos</button>
+        <input id="user-model-name" type="text" class="gallery-search" style="max-width:150px;padding:4px 8px;font-size:12px" placeholder="Nome do modelo..." data-i18n-placeholder="gallery.model_name_placeholder" aria-label="Nome do modelo" /><button id="btn-save-user-model" type="button" class="btn btn-xs btn-green" data-i18n="gallery.save_current">+ Salvar Atual</button><button id="btn-export-user-models" type="button" class="btn btn-xs btn-neutral" data-i18n="classic.export_json" data-i18n-title="gallery.export_models_title" title="Exportar Meus Modelos em JSON">Exportar JSON</button><button id="btn-import-user-models" type="button" class="btn btn-xs btn-neutral" data-i18n="gallery.import_json" data-i18n-title="gallery.import_models_title" title="Importar modelos de arquivo JSON">Importar JSON</button><input id="file-import-user-models" type="file" accept=".json,application/json" style="display:none" />
       </div>
       <input
         id="gallery-search"
         type="search"
         class="gallery-search"
         placeholder="Buscar modelo, equação ou parâmetro..."
+        data-i18n-placeholder="gallery.search_placeholder"
         aria-label="Buscar modelo, equação ou parâmetro"
+        data-i18n-aria="gallery.search_placeholder"
       />
     </div>
     <div id="gallery-list" class="modal-body gallery-grid"></div>
@@ -3307,11 +3309,11 @@
 <footer id="dfieldx-suite-footer" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.95);backdrop-filter:blur(8px);border-top:1px solid rgba(148,163,184,0.35);padding:0.5rem 1rem;display:flex;flex-wrap:wrap;gap:0.65rem 1rem;align-items:center;justify-content:space-between;font-size:0.88rem;color:#f1f5f9;">
   <div style="display:flex;align-items:center;gap:0.5rem;">
     <strong>dfieldX v2.0</strong>
-    <span style="color:#94a3b8;">• Ecossistema de EDOs</span>
+    <span style="color:#94a3b8;" data-i18n="footer.ecosystem">• Ecossistema de EDOs</span>
   </div>
   <nav aria-label="Links institucionais" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
     <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.32rem 0.7rem;border-radius:8px;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.55);color:#4ade80;text-decoration:none;font-weight:600;">
-      <span>Suíte de EDOs ↗</span>
+      <span data-i18n="footer.suite_link">Suíte de EDOs ↗</span>
     </a>
     <a href="http://www.mat.ufpr.br/departamento/index.html" target="_blank" rel="noopener noreferrer" title="Departamento de Matemática (DMAT - UFPR)" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.25rem 0.65rem;border-radius:8px;background:#f8fafc;border:1px solid rgba(148,163,184,0.45);color:#0f172a;text-decoration:none;font-weight:600;">
       <img src="assets/dmat.png" alt="DMAT-UFPR" style="height:24px;width:auto;display:block;object-fit:contain;">
@@ -3331,7 +3333,7 @@
     const btn = ev.target.closest("button, a");
     if (!btn) return;
     const txt = (btn.textContent || "").toLowerCase();
-    if (txt.includes("abrir campo") || txt.includes("direction field") || txt.includes("open")) {
+    if (btn.id === "btn-enter-app" || txt.includes("abrir campo") || txt.includes("direction field") || txt.includes("open")) {
       footer.style.display = "none";
     }
   }, true);
@@ -3340,7 +3342,7 @@
 
 
 <div id="x-orient-hint" role="status" aria-live="polite" style="display:none;position:fixed;left:0.75rem;right:0.75rem;bottom:4.2rem;z-index:9998;background:rgba(15,23,42,0.96);border:1px solid rgba(148,163,184,0.45);border-left:4px solid #4ade80;border-radius:10px;padding:0.65rem 0.85rem;color:#f8fafc;font-size:0.86rem;box-shadow:0 10px 25px rgba(0,0,0,0.45);align-items:center;justify-content:space-between;gap:0.75rem;">
-  <span>Para melhor leitura do campo de direções no celular, vire o aparelho na <strong>horizontal</strong>.</span>
+  <span data-i18n="ui.orient_hint">Para melhor leitura do campo de direções no celular, vire o aparelho na horizontal.</span>
   <button type="button" id="x-orient-dismiss" aria-label="Dispensar aviso" style="background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.8rem;cursor:pointer;flex-shrink:0;">OK</button>
 </div>
 <script>
@@ -3392,7 +3394,7 @@
 </style>
 <div id="mobile-rotate-overlay" role="dialog" aria-modal="true" aria-live="polite">
   <div class="rotate-icon">↻</div>
-  <div class="rotate-text">Gire o celular para a horizontal (modo paisagem) para usar o simulador.</div>
+  <div class="rotate-text" data-i18n="ui.mobile_rotate">Gire o celular para a horizontal (modo paisagem) para usar o simulador.</div>
 </div>
 </body>
 </html>

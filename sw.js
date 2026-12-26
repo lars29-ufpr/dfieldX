@@ -1,6 +1,6 @@
 // sw.js — Service Worker Network-First com limpeza de cache antigo (dfieldX v2.0 · 2.0 (2026))
 
-const CACHE_VERSION = 'dfieldx-v2.0-2026-04';
+const CACHE_VERSION = 'dfieldx-v2.0-2026-05';
 const PRECACHE_URLS = [
   './',
   './index.html',

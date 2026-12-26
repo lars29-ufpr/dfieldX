@@ -715,7 +715,7 @@ async function updateFieldAndIsocline() {
     }
     renderCanvas();
   } catch (err) {
-    if (els.statusBar) els.statusBar.textContent = `Erro: ${err.message}`;
+    if (els.statusBar) els.statusBar.textContent = i18n.t('status.error', { msg: err.message });
   }
 }
 
@@ -792,17 +792,35 @@ async function addTrajectory(t0, x0) {
       backwardReason: res.backwardReason,
     });
     if (els.statusBar) {
-      els.statusBar.textContent = `Curva (${t0.toFixed(2)}, ${x0.toFixed(2)}) · ${res.ptsCount} pts · v2.0 (2026)`;
+      els.statusBar.textContent = i18n.t('status.curve', {
+        t0: t0.toFixed(2),
+        x0: x0.toFixed(2),
+        count: res.ptsCount,
+      });
     }
     renderCanvas();
   } catch (err) {
-    if (els.statusBar) els.statusBar.textContent = `Erro na trajetória: ${err.message}`;
+    if (els.statusBar) els.statusBar.textContent = i18n.t('status.traj_error', { msg: err.message });
   }
+}
+
+const BG_MODE_KEYS = [
+  { id: 'black', key: 'bg.black' },
+  { id: 'white', key: 'bg.white' },
+  { id: 'neutral', key: 'bg.transparent' },
+];
+
+function updateBgModeButton() {
+  const btnBgMode = document.getElementById('btn-bg-mode');
+  if (!btnBgMode) return;
+  const cur = BG_MODE_KEYS.find((m) => m.id === (state.bgMode || 'black')) || BG_MODE_KEYS[0];
+  btnBgMode.textContent = i18n.t(cur.key);
 }
 
 function applyLocale(locale, { persist = true } = {}) {
   const active = i18n.setLocale(locale, { persist });
   document.documentElement.lang = active;
+  document.title = i18n.t('app.title');
   syncGuideLanguage(active);
   syncAboutLanguage(active);
   for (const sel of els.localeSelects) {
@@ -820,6 +838,11 @@ function applyLocale(locale, { persist = true } = {}) {
     const key = node.getAttribute('data-i18n-aria');
     node.setAttribute('aria-label', i18n.t(key));
   });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+    const key = node.getAttribute('data-i18n-placeholder');
+    node.setAttribute('placeholder', i18n.t(key));
+  });
+  updateBgModeButton();
   if (typeof populateGallery === 'function') {
     populateGallery();
   setupGalleryControls();
@@ -965,7 +988,7 @@ function populateGallery() {
   if (shown === 0) {
     const empty = document.createElement('div');
     empty.className = 'gallery-empty';
-    empty.textContent = 'Nenhum modelo encontrado para o filtro atual.';
+    empty.textContent = i18n.t('gallery.empty');
     els.galleryList.appendChild(empty);
   }
 }
@@ -1106,11 +1129,11 @@ function setupGalleryControls() {
       if (!typed) {
         if (nameInput) {
           nameInput.focus();
-          nameInput.placeholder = 'Digite um nome antes de salvar...';
+          nameInput.placeholder = i18n.t('gallery.name_required');
         }
         return;
       }
-      if (nameInput) nameInput.placeholder = 'Nome do modelo...';
+      if (nameInput) nameInput.placeholder = i18n.t('gallery.model_name_placeholder');
       const name = typed;
       const cur = loadUserModels();
 
@@ -1479,7 +1502,7 @@ function init() {
       if (!res.stale && res.data) {
         if (res.data.autonomous === false) {
           state.equilibria = [];
-          els.statusBar.textContent = 'EDO não autônoma: não possui equilíbrios (soluções constantes) · v2.0 (2026)';
+          els.statusBar.textContent = i18n.t('status.non_autonomous_eq');
           renderCanvas();
           return;
         }
@@ -1490,12 +1513,12 @@ function init() {
               .filter((r) => r && Number.isFinite(r.x))
               .map((r) => `x = ${Math.abs(r.x) < 1e-9 ? 0 : Number(r.x.toFixed(4))}`)
               .join(', ')
-          : 'nenhum';
-        els.statusBar.textContent = `Equilíbrios (${roots.length}): ${listText} · v2.0 (2026)`;
+          : '—';
+        els.statusBar.textContent = i18n.t('status.equilibria_found', { count: roots.length, list: listText });
         renderCanvas();
       }
     } catch (err) {
-      els.statusBar.textContent = `Erro: ${err.message}`;
+      els.statusBar.textContent = i18n.t('status.error', { msg: err.message });
     }
   });
 
@@ -1604,7 +1627,7 @@ init();
     btnExportCsv.addEventListener('click', () => {
       const rows = collectTrajectoryRows();
       if (!rows.length) {
-        if (els.statusBar) els.statusBar.textContent = 'Nenhuma trajetória para exportar.';
+        if (els.statusBar) els.statusBar.textContent = i18n.t('status.no_trajectories_export');
         return;
       }
       const header = 'curve_id,branch,seed_t0,seed_x0,t,x,stop_reason';
@@ -1620,7 +1643,7 @@ init();
       const list = Array.isArray(state.trajectories) ? state.trajectories : [];
       const rows = collectTrajectoryRows();
       if (!rows.length) {
-        if (els.statusBar) els.statusBar.textContent = 'Nenhuma trajetória para exportar.';
+        if (els.statusBar) els.statusBar.textContent = i18n.t('status.no_trajectories_export');
         return;
       }
       const payload = {
@@ -1641,20 +1664,13 @@ init();
     });
   }
   const btnBgMode = document.getElementById('btn-bg-mode');
-  const bgModes = [
-    { id: 'black', label: 'Fundo: Preto' },
-    { id: 'white', label: 'Fundo: Branco' },
-    { id: 'neutral', label: 'Fundo: Transparente' },
-  ];
   const syncBgButton = () => {
-    if (!btnBgMode) return;
-    const cur = bgModes.find((m) => m.id === (state.bgMode || 'black')) || bgModes[0];
-    btnBgMode.textContent = cur.label;
+    updateBgModeButton();
   };
   syncBgButton();
   btnBgMode?.addEventListener('click', () => {
-    const idx = bgModes.findIndex((m) => m.id === (state.bgMode || 'black'));
-    const next = bgModes[(idx + 1) % bgModes.length];
+    const idx = BG_MODE_KEYS.findIndex((m) => m.id === (state.bgMode || 'black'));
+    const next = BG_MODE_KEYS[(idx + 1) % BG_MODE_KEYS.length];
     state.bgMode = next.id;
     syncBgButton();
     if (typeof renderCanvas === 'function') renderCanvas();
@@ -1939,7 +1955,7 @@ ${(state.bgMode || 'black') === 'black'
         panelPhase.hidden = true;
         phaseViewRange = null;
         if (els.statusBar) {
-          els.statusBar.textContent = 'EDO não autônoma: retrato de fase 1D (x\' vs x) não se aplica · v2.0 (2026)';
+          els.statusBar.textContent = i18n.t('status.non_autonomous_phase');
         }
         return;
       }
