@@ -800,10 +800,10 @@ async function addTrajectory(t0, x0) {
   }
 }
 
-function applyLocale(locale) {
-  const active = i18n.setLocale(locale);
+function applyLocale(locale, { persist = true } = {}) {
+  const active = i18n.setLocale(locale, { persist });
   document.documentElement.lang = active;
-      syncGuideLanguage(active);
+  syncGuideLanguage(active);
   syncAboutLanguage(active);
   for (const sel of els.localeSelects) {
     if (sel) sel.value = active;
@@ -1230,8 +1230,8 @@ function syncAboutLanguage(langCode) {
   if (!dlg) return;
   const body = dlg.querySelector('.modal-body');
   if (!body) return;
-  const active = String(langCode || document.documentElement.lang || 'pt').toLowerCase().split(/[-_]/)[0];
-  const tpl = document.getElementById('about-tpl-' + active) || document.getElementById('about-tpl-pt') || document.getElementById('about-tpl-en');
+  const active = String(langCode || document.documentElement.lang || 'en').toLowerCase().split(/[-_]/)[0];
+  const tpl = document.getElementById('about-tpl-' + active) || document.getElementById('about-tpl-en') || document.getElementById('about-tpl-pt');
   if (!tpl) return;
   body.innerHTML = '';
   body.appendChild(tpl.content.cloneNode(true));
@@ -1246,8 +1246,8 @@ function syncGuideLanguage(langCode) {
   const body = dlg.querySelector('.guide-scroll-body');
   const hdr = dlg.querySelector('.modal-header h3');
   if (!body) return;
-  const active = String(langCode || document.documentElement.lang || 'pt').toLowerCase().split(/[-_]/)[0];
-  const tpl = document.getElementById('guide-tpl-' + active) || document.getElementById('guide-tpl-pt') || document.getElementById('guide-tpl-en');
+  const active = String(langCode || document.documentElement.lang || 'en').toLowerCase().split(/[-_]/)[0];
+  const tpl = document.getElementById('guide-tpl-' + active) || document.getElementById('guide-tpl-en') || document.getElementById('guide-tpl-pt');
   if (!tpl) return;
   if (hdr && tpl.dataset && tpl.dataset.guideTitle) {
     hdr.textContent = tpl.dataset.guideTitle;
@@ -1374,10 +1374,10 @@ function init() {
       opt.textContent = loc.label;
       sel.appendChild(opt);
     }
-    sel.addEventListener('change', () => applyLocale(sel.value));
+    sel.addEventListener('change', () => applyLocale(sel.value, { persist: true }));
   }
 
-  applyLocale(i18n.locale);
+  applyLocale(i18n.locale, { persist: false });
   populateGallery();
   setupFloatingPanels();
   rebuildSliders();

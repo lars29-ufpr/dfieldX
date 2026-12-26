@@ -765,23 +765,60 @@ export class I18nManager {
     this.locale = this.resolveLocale(initialLocale);
   }
 
-  resolveLocale(candidate) {
-    const saved =
-      candidate ||
-      (typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null) ||
-      (typeof navigator !== 'undefined' ? navigator.language : 'pt-BR');
-
-    if (TRANSLATIONS[saved]) return saved;
-    if (saved && saved.toLowerCase().startsWith('pt')) return 'pt-BR';
-    if (saved && saved.toLowerCase().startsWith('zh')) return 'zh-CN';
-    const prefix = saved ? saved.split('-')[0].toLowerCase() : 'pt';
+  matchLocale(raw) {
+    if (!raw) return null;
+    const cleaned = String(raw).trim().replace('_', '-');
+    if (TRANSLATIONS[cleaned]) return cleaned;
+    const lower = cleaned.toLowerCase();
+    if (lower === 'pt' || lower.startsWith('pt-')) return 'pt-BR';
+    if (lower === 'zh' || lower.startsWith('zh-')) return 'zh-CN';
+    if (lower === 'jp' || lower === 'ja' || lower.startsWith('ja-')) return 'ja';
+    const prefix = lower.split('-')[0];
     if (TRANSLATIONS[prefix]) return prefix;
-    return 'pt-BR';
+    return null;
   }
 
-  setLocale(locale) {
-    this.locale = this.resolveLocale(locale);
+  detectBrowserLocale() {
+    const candidates = [];
+    if (typeof navigator !== 'undefined') {
+      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+      if (navigator.language) candidates.push(navigator.language);
+    }
+    for (const raw of candidates) {
+      const matched = this.matchLocale(raw);
+      if (matched) return matched;
+    }
+    return 'en';
+  }
+
+  resolveLocale(candidate) {
+    if (candidate) {
+      return this.matchLocale(candidate) || 'en';
+    }
+    if (typeof window !== 'undefined' && window.location) {
+      try {
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        const fromUrl = this.matchLocale(urlLang);
+        if (fromUrl) return fromUrl;
+      } catch {
+        // Ignora falha ao ler querystring
+      }
+    }
     if (typeof localStorage !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const fromSaved = this.matchLocale(saved);
+        if (fromSaved) return fromSaved;
+      } catch {
+        // Ignora falha de armazenamento
+      }
+    }
+    return this.detectBrowserLocale();
+  }
+
+  setLocale(locale, { persist = true } = {}) {
+    this.locale = this.resolveLocale(locale);
+    if (persist && typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem(STORAGE_KEY, this.locale);
       } catch {
@@ -792,8 +829,8 @@ export class I18nManager {
   }
 
   t(key, vars = null) {
-    const dict = TRANSLATIONS[this.locale] || TRANSLATIONS['pt-BR'];
-    let text = dict[key] ?? TRANSLATIONS['pt-BR'][key] ?? key;
+    const dict = TRANSLATIONS[this.locale] || TRANSLATIONS['en'];
+    let text = dict[key] ?? TRANSLATIONS['en'][key] ?? TRANSLATIONS['pt-BR'][key] ?? key;
     if (vars && typeof text === 'string') {
       for (const [k, v] of Object.entries(vars)) {
         text = text.replaceAll(`{${k}}`, String(v));
